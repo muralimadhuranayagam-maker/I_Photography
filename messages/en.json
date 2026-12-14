@@ -1,0 +1,251 @@
+{
+  "ribbon": {
+    "text": "Now reserving 2026 – 2027 wedding dates.",
+    "cta": "Check availability ›",
+    "dismiss": "Dismiss announcement"
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About",
+    "portfolio": "Portfolio",
+    "services": "Services",
+    "reviews": "Reviews",
+    "contact": "Contact",
+    "bookCta": "Book your date",
+    "whatsappAria": "Chat on WhatsApp",
+    "menuAria": "Open navigation menu",
+    "closeMenuAria": "Close navigation menu",
+    "allWorks": "All works",
+    "featuredStories": "Featured collections",
+    "viewAllAlbums": "View all albums ›"
+  },
+  "hero": {
+    "eyebrow": "Chennai · South India · Worldwide",
+    "brandMain": "IRAI",
+    "brandSub": "Photographz",
+    "tagline": "Ordinary stays out.",
+    "body": "We don't stage your sacred moments — we immortalize them. Documenting raw emotion, poetic tears, and grand rituals across South India and destination weddings worldwide.",
+    "exploreCta": "Explore portfolio",
+    "bookCta": "Book your date",
+    "collectionsCta": "View collections ›",
+    "statWeddings": "Weddings",
+    "statYears": "Years",
+    "statRated": "Top Rated",
+    "scroll": "Scroll",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "pauseSlideshow": "Pause slideshow",
+    "playSlideshow": "Play slideshow"
+  },
+  "about": {
+    "eyebrow": "Our Philosophy",
+    "titlePrimary": "The art of not being ordinary.",
+    "titleMuted": "Weddings are not staged photo-ops.",
+    "intro": "Every glance across the mandapam, every unspoken tear from a parent, and every fleeting burst of laughter carries a truth that can never be rehearsed.",
+    "quoteBefore": "When you stand before our lens, the rigid postures, the clichéd smiles, and the superficial all fade away.",
+    "quoteStrong": "Ordinary stays out",
+    "quoteAfter": "— leaving only the honest, breathtaking truth of your story.",
+    "quoteCaption": "— IRAI Photography, Creative Directors",
+    "pillars": [
+      {
+        "num": "01",
+        "title": "Unscripted Candid Mastery",
+        "desc": "We observe like discreet photojournalists. The father holding back a tear during the Kanyadaan, the bride laughing uncontrollably with her sisters — we catch what happens between the poses."
+      },
+      {
+        "num": "02",
+        "title": "Cinematic Color Artistry",
+        "desc": "Indian weddings are rich with jewel tones, temple gold, and turmeric hues. Our bespoke color grading preserves true-to-life vibrancy with filmic contrast that never turns muddy or oversaturated."
+      },
+      {
+        "num": "03",
+        "title": "Sacred Ritual Fluency",
+        "desc": "With over a decade of documenting Brahmin, Hindu, Telugu, Christian, and Muslim weddings, we anticipate every holy chant and milestone moment without ever obstructing the sacred ceremony."
+      },
+      {
+        "num": "04",
+        "title": "Handcrafted Heirlooms",
+        "desc": "Your memories don't belong trapped on cloud storage. Every wedding package includes handcrafted fine-art Italian leather albums and museum-grade archival prints designed to outlive us all."
+      }
+    ],
+    "stats": [
+      { "value": "500+", "label": "Couples immortalized" },
+      { "value": "10+", "label": "Years of craftsmanship" },
+      { "value": "100%", "label": "5-star client praise" },
+      { "value": "Worldwide", "label": "Pan-India & destination" }
+    ],
+    "cta": "Reserve your date"
+  },
+  "portfolio": {
+    "eyebrow": "Curated Stories",
+    "titlePrimary": "Curated stories.",
+    "titleMuted": "Moments frozen in timeless art.",
+    "description": "Each photograph is an unrepeatable memory preserved with cinema-grade craft and emotion.",
+    "allWorks": "All works",
+    "playSlideshow": "Play cinematic slideshow",
+    "loadMore": "Load more ↓",
+    "showing": "Showing {shown} of {total} photographs",
+    "saveAria": "Save photograph to favorites",
+    "savedAria": "Remove photograph from favorites",
+    "zoomAria": "Open photograph in full screen",
+    "openAlbum": "View album ›"
+  },
+  "services": {
+    "eyebrow": "Bespoke Experiences",
+    "titlePrimary": "Crafted for the extraordinary.",
+    "titleMuted": "Each collection is tailored around your family traditions, venue aesthetics, and unique love story.",
+    "bookExperience": "Book this experience ›",
+    "prevCard": "Previous experience",
+    "nextCard": "Next experience",
+    "bannerTitle": "Planning a destination or custom celebration?",
+    "bannerBody": "We travel pan-India and globally for destination weddings. Let's build a custom itinerary together.",
+    "bannerCta": "Request bespoke quote"
+  },
+  "reviews": {
+    "eyebrow": "Love Stories",
+    "titlePrimary": "Words from our couples.",
+    "titleMuted": "The true test of our art is the joy our couples feel years after the wedding day.",
+    "prevReview": "Previous review",
+    "nextReview": "Next review",
+    "pillScore": "5.0",
+    "pillText": "across WedMeGood, Google Reviews & WeddingWire · 500+ happy families"
+  },
+  "instagram": {
+    "eyebrow": "Behind the Lens",
+    "titlePrimary": "Follow our journey.",
+    "cta": "Follow on Instagram ↗"
+  },
+  "contact": {
+    "eyebrow": "Concierge Booking",
+    "titlePrimary": "Begin your extraordinary story.",
+    "titleMuted": "We take a limited number of weddings each season to devote our full artistic craft to each couple.",
+    "conciergeTitle": "Studio concierge",
+    "conciergeSubtitle": "We would be honored to document your milestones. Reach out directly or complete the inquiry form and our studio director will respond within 4 hours.",
+    "flagshipLabel": "Flagship studio",
+    "whatsappLabel": "WhatsApp direct",
+    "emailLabel": "Client inquiries",
+    "hoursLabel": "Studio hours",
+    "instantTitle": "Instant WhatsApp concierge",
+    "instantSubtitle": "Typical response within minutes",
+    "activeBadge": "Active",
+    "chatWhatsApp": "Chat on WhatsApp",
+    "trustLine": "500+ happy couples trust IRAI Photography across India",
+    "formTitle": "Reserve your date",
+    "fullName": "Full name *",
+    "fullNamePlaceholder": "Your full name",
+    "phone": "Phone number *",
+    "phonePlaceholder": "10-digit mobile number",
+    "email": "Email address *",
+    "emailPlaceholder": "your@email.com",
+    "eventType": "Event type *",
+    "selectEventType": "Select celebration type",
+    "budget": "Estimated budget",
+    "selectBudget": "Select budget range",
+    "eventDate": "Event date",
+    "venue": "Venue & city",
+    "venuePlaceholder": "Venue / City (e.g. Chennai, Bangalore)",
+    "vision": "Tell us about your vision *",
+    "visionPlaceholder": "Share your wedding plans, number of functions, specific rituals or expectations...",
+    "submit": "Submit inquiry",
+    "submitting": "Sending inquiry...",
+    "or": "or",
+    "instantWhatsApp": "Instant WhatsApp chat",
+    "privacyNote": "We value discretion. Your personal dates and contact details are kept strictly confidential.",
+    "successTitle": "Your inquiry is with our studio director.",
+    "successBody": "Thank you for trusting IRAI Photographz with your celebration. We will reach out within 4 hours.",
+    "sendAnother": "Send another inquiry",
+    "eventTypes": [
+      "Wedding",
+      "Pre-wedding",
+      "Haldi/Sangeet",
+      "Baby shower",
+      "Birthday",
+      "Bridal portraits",
+      "Other"
+    ],
+    "budgets": [
+      "₹1,50,000 – ₹3,00,000",
+      "₹3,00,000 – ₹5,00,000",
+      "₹5,00,000 – ₹8,00,000",
+      "₹8,00,000+ (Multi-day & Destination)"
+    ],
+    "errors": {
+      "name": "Please enter your full name (at least 2 characters).",
+      "phone": "Please enter a valid 10-digit Indian mobile number.",
+      "email": "Please enter a valid email address.",
+      "eventType": "Please choose an event type.",
+      "message": "Please share a few details about your celebration (at least 10 characters).",
+      "rateLimit": "Too many requests. Please wait a minute or reach us on WhatsApp.",
+      "generic": "Unable to submit right now. Please try WhatsApp concierge."
+    }
+  },
+  "ctaBand": {
+    "eyebrow": "Limited 2026 / 2027 commissions available",
+    "lineOne": "Ordinary stays out.",
+    "lineTwo": "Your legacy begins here.",
+    "body": "We document only 25 exclusive weddings each season to guarantee cinema-grade craft, bespoke attention, and timeless storytelling.",
+    "primaryCta": "Reserve your wedding date",
+    "secondaryCta": "WhatsApp concierge"
+  },
+  "footer": {
+    "finePrint": "Cinema-grade medium format sensors · Dual-location redundant backups · Hand-bound Italian heirloom albums",
+    "breadcrumb": "IRAI Photographz",
+    "celebrationsTitle": "Celebrations",
+    "celebrations": [
+      "Brahmin Muhurtham",
+      "Hindu Wedding Rituals",
+      "Telugu Kalyanam",
+      "Christian Nuptials",
+      "Royal Muslim Nikah",
+      "Pre-Wedding Concept",
+      "Haldi & Turmeric Joy",
+      "Editorial Bridal Fine-Art"
+    ],
+    "experienceTitle": "Experience",
+    "experience": [
+      { "label": "Our Artistic Philosophy", "href": "/#about" },
+      { "label": "Bespoke Wedding Collections", "href": "/#services" },
+      { "label": "Client Stories & Testimonials", "href": "/#reviews" },
+      { "label": "Curated Moodboards", "href": "/portfolio" },
+      { "label": "Availability & Investment", "href": "/#contact" },
+      { "label": "Frequently Asked Questions", "href": "/#contact" }
+    ],
+    "atelierTitle": "Atelier Desk",
+    "atelierFlagship": "Flagship Atelier",
+    "atelierWhatsApp": "Chat on WhatsApp",
+    "guideTitle": "Wedding Guide 2026/27",
+    "guideDesc": "Get our complimentary wedding photography planning journal.",
+    "guidePlaceholder": "Enter your email",
+    "guideButton": "Request",
+    "guideSuccess": "Sent to your inbox.",
+    "copyright": "Copyright © 2026 IRAI Photography. All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Commission",
+    "archival": "Archival Storage",
+    "location": "Chennai, India",
+    "backToTop": "Back to top ↑"
+  },
+  "floatingWhatsApp": {
+    "tooltip": "Chat with us",
+    "aria": "Chat with IRAI Photographz on WhatsApp"
+  },
+  "albumsPage": {
+    "eyebrow": "Portfolio Archive",
+    "titlePrimary": "All albums.",
+    "titleMuted": "Complete stories from Chennai to destinations worldwide.",
+    "description": "Explore full wedding galleries, pre-wedding editorials, and intimate family celebrations.",
+    "framesCount": "{count} frames",
+    "theStoryPrimary": "The story.",
+    "venueLabel": "Venue",
+    "cityLabel": "City",
+    "dateLabel": "Date",
+    "eventLabel": "Celebration",
+    "playSlideshow": "Play slideshow",
+    "shareLabel": "Share story",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "bookSimilar": "Book a similar experience",
+    "moreStoriesPrimary": "More stories.",
+    "moreStoriesMuted": "Continue exploring our archive."
+  }
+}
