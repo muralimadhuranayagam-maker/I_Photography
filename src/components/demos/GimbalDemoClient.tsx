@@ -192,7 +192,7 @@ function FullScreenGimbalStage({ mode }: { mode: "three" | "sequence" }) {
                   <Link href="/#portfolio">Explore portfolio</Link>
                 </GlassButton>
                 <GlassButton variant="glass" size="md" asChild>
-                  <Link href="/#contact">Book your date</Link>
+                  <Link href="/#booking">Book your date</Link>
                 </GlassButton>
               </div>
             </div>

@@ -68,6 +68,8 @@ export interface ReviewItem {
   venue: string;
   quote: string;
   rating: number;
+  /** Couple photo shown as a polaroid ("" when none uploaded). */
+  photo: string;
   initial: string;
   tint: string;
   order: number;
@@ -89,6 +91,15 @@ export interface HeroSlide {
 export interface SiteSettingsData {
   ribbonText: string;
   heroSlides: HeroSlide[];
+  /** Photo URLs for the About and Why sections (CMS, else placeholders). */
+  sectionImages: {
+    aboutCover: string;
+    aboutPortrait: string;
+    aboutDetail: string;
+    whyFeature: string;
+    portfolioBand: string;
+    bookingBackdrop: string;
+  };
   stats: {
     weddingsCount: string;
     yearsCount: string;

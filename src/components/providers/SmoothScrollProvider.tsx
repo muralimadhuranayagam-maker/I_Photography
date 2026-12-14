@@ -4,6 +4,24 @@ import React, { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { MotionConfig } from "motion/react";
 
+// The active Lenis instance (null when reduced motion is on), for programmatic scrolling elsewhere.
+let activeLenis: Lenis | null = null;
+export function getLenis() {
+  return activeLenis;
+}
+
+/** Smoothly scroll to a section by id, leaving room for the sticky nav. */
+export function scrollToSection(id: string, navOffset = 52) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (activeLenis) {
+    activeLenis.scrollTo(el, { offset: -navOffset });
+  } else {
+    const top = el.getBoundingClientRect().top + window.scrollY - navOffset;
+    window.scrollTo({ top, behavior: "smooth" });
+  }
+}
+
 export function SmoothScrollProvider({
   children,
 }: {
@@ -23,6 +41,7 @@ export function SmoothScrollProvider({
       smoothWheel: true,
     });
     lenisRef.current = lenis;
+    activeLenis = lenis;
 
     let rafId = 0;
     function raf(time: number) {
@@ -67,6 +86,7 @@ export function SmoothScrollProvider({
       document.removeEventListener("click", handleHashClick);
       cancelAnimationFrame(rafId);
       lenis.destroy();
+      if (activeLenis === lenis) activeLenis = null;
     };
   }, []);
 

@@ -5,7 +5,6 @@ import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { AnnouncementRibbon } from "@/components/sections/AnnouncementRibbon";
 import { SiteNav } from "@/components/sections/SiteNav";
 import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
@@ -54,8 +53,6 @@ export function AlbumsIndexClient({
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)]">
-      <AnnouncementRibbon customText={settings.ribbonText} />
-
       <SiteNav
         categories={categories}
         featuredAlbums={albums}

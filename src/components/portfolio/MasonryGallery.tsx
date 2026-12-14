@@ -15,6 +15,7 @@ import "yet-another-react-lightbox/plugins/captions.css";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { GlassIconButton } from "@/components/ui/GlassIconButton";
+import { SliceReveal } from "@/components/motion/SliceReveal";
 import type { PhotoItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -123,7 +124,7 @@ export function MasonryGallery({
 
             const CardInner = (
               <div
-                className="relative w-full overflow-hidden rounded-[18px] bg-black/5"
+                className="relative isolate w-full overflow-hidden rounded-[18px] bg-black/5"
                 style={{ aspectRatio }}
               >
                 <Image
@@ -133,6 +134,7 @@ export function MasonryGallery({
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"
                 />
+                <SliceReveal />
 
                 {/* Bottom Gradient & Captions (always visible on mobile, fade-in on hover desktop) */}
                 <div

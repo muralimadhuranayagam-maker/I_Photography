@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -15,7 +15,6 @@ import {
 import { InstagramIcon } from "@/components/ui/BrandIcons";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { AnnouncementRibbon } from "@/components/sections/AnnouncementRibbon";
 import { SiteNav } from "@/components/sections/SiteNav";
 import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
@@ -23,6 +22,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { Carousel } from "@/components/ui/Carousel";
 import { MasonryGallery } from "@/components/portfolio/MasonryGallery";
+import { AlbumScrollViewer } from "@/components/portfolio/AlbumScrollViewer";
 import { Reveal } from "@/components/motion/Reveal";
 import { buildWhatsAppUrl, isPlaceholderLink } from "@/lib/whatsapp";
 import type {
@@ -31,6 +31,8 @@ import type {
   PhotoItem,
   SiteSettingsData,
 } from "@/lib/types";
+
+const noopSubscribe = () => () => {};
 
 interface AlbumDetailClientProps {
   album: AlbumItem;
@@ -99,11 +101,15 @@ export function AlbumDetailClient({
   };
 
   const eventKey = mapCategoryToEvent(album.categorySlug);
+  // The page address is only known in the browser; "" during server render and hydration.
+  const pageUrl = useSyncExternalStore(
+    noopSubscribe,
+    () => window.location.href,
+    () => ""
+  );
   const shareWhatsAppUrl = buildWhatsAppUrl(
     settings.whatsappNumber,
-    `Take a look at "${album.title}" by IRAI Photographz: ${
-      typeof window !== "undefined" ? window.location.href : ""
-    }`
+    `Take a look at "${album.title}" by IRAI Photographz: ${pageUrl}`
   );
   const igUrl = isPlaceholderLink(settings.instagramUrl)
     ? "https://instagram.com"
@@ -111,8 +117,6 @@ export function AlbumDetailClient({
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)]">
-      <AnnouncementRibbon customText={settings.ribbonText} />
-
       <SiteNav
         categories={categories}
         featuredAlbums={relatedAlbums}
@@ -255,7 +259,20 @@ export function AlbumDetailClient({
                 </GlassButton>
               </div>
             </div>
+          </div>
+        </section>
 
+        {/* Full-screen scroll viewer: the first photos of the story, one at a time */}
+        <AlbumScrollViewer
+          photos={galleryPhotos.map((p) => ({ url: p.image.url, alt: p.image.alt, caption: p.title !== album.title ? p.title : undefined }))}
+          title={album.title}
+          nextLabel={t("viewerNext")}
+          keepLabel={t("viewerKeep")}
+          onOpen={(index) => setLightboxState({ index, autoplay: false })}
+        />
+
+        <section className="section-pad bg-[var(--surface)]">
+          <div className="container-apple space-y-10">
             {/* Album Masonry Gallery */}
             <MasonryGallery
               photos={galleryPhotos}
@@ -271,7 +288,7 @@ export function AlbumDetailClient({
                 icon={<ArrowRight className="h-4 w-4" />}
                 asChild
               >
-                <Link href={`/?event=${encodeURIComponent(eventKey)}#contact`}>
+                <Link href={`/?event=${encodeURIComponent(eventKey)}#booking`}>
                   {t("bookSimilar")}
                 </Link>
               </GlassButton>

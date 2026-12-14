@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
-import { Inter, Cormorant_Garamond, Noto_Sans_Tamil } from "next/font/google";
+import { Inter, Cormorant_Garamond, Noto_Sans_Tamil, Poppins, Jost } from "next/font/google";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { LiquidGlassFilter } from "@/components/ui/LiquidGlassFilter";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
@@ -16,8 +16,25 @@ const inter = Inter({
 
 const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
   variable: "--font-serif",
+  display: "swap",
+});
+
+// Display face for headings (matches the hero design)
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+/** Minimal geometric face for form labels, inputs and hints */
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["300", "400", "500"],
+  variable: "--font-form",
   display: "swap",
 });
 
@@ -122,7 +139,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${inter.variable} ${cormorant.variable} ${notoTamil.variable} antialiased`}
+      className={`${inter.variable} ${cormorant.variable} ${notoTamil.variable} ${poppins.variable} ${jost.variable} antialiased`}
     >
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
         <script

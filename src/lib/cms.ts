@@ -195,6 +195,7 @@ export async function getSiteData(locale: Locale): Promise<{
       venue: String(r.venue),
       quote: String(r.quote),
       rating: Number(r.rating ?? 5),
+      photo: resolveMedia(r.avatar).url,
       initial: String(r.coupleNames || "I").charAt(0).toUpperCase(),
       tint: tints[idx % tints.length],
       order: Number(r.order ?? idx),
@@ -219,6 +220,26 @@ export async function getSiteData(locale: Locale): Promise<{
     const settings: SiteSettingsData = {
       ribbonText: String(settingsDoc.ribbonText || fallback.settings.ribbonText),
       heroSlides,
+      sectionImages: {
+        aboutCover:
+          resolveMedia(settingsDoc.sectionImages?.aboutCover).url ||
+          fallback.settings.sectionImages.aboutCover,
+        aboutPortrait:
+          resolveMedia(settingsDoc.sectionImages?.aboutPortrait).url ||
+          fallback.settings.sectionImages.aboutPortrait,
+        aboutDetail:
+          resolveMedia(settingsDoc.sectionImages?.aboutDetail).url ||
+          fallback.settings.sectionImages.aboutDetail,
+        whyFeature:
+          resolveMedia(settingsDoc.sectionImages?.whyFeature).url ||
+          fallback.settings.sectionImages.whyFeature,
+        portfolioBand:
+          resolveMedia(settingsDoc.sectionImages?.portfolioBand).url ||
+          fallback.settings.sectionImages.portfolioBand,
+        bookingBackdrop:
+          resolveMedia(settingsDoc.sectionImages?.bookingBackdrop).url ||
+          fallback.settings.sectionImages.bookingBackdrop,
+      },
       stats: {
         weddingsCount: String(settingsDoc.stats?.weddingsCount || fallback.settings.stats.weddingsCount),
         yearsCount: String(settingsDoc.stats?.yearsCount || fallback.settings.stats.yearsCount),

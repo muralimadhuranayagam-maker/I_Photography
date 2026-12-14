@@ -5,6 +5,9 @@
     "dismiss": "Dismiss announcement"
   },
   "nav": {
+    "why": "Why us",
+    "experience": "Experience",
+    "booking": "Booking",
     "home": "Home",
     "about": "About",
     "portfolio": "Portfolio",
@@ -20,6 +23,9 @@
     "viewAllAlbums": "View all albums ›"
   },
   "hero": {
+    "headlineLead": "Let's make something",
+    "headlineStrong": "EXTRA",
+    "headlineSoft": "ordinary",
     "eyebrow": "Chennai · South India · Worldwide",
     "brandMain": "IRAI",
     "brandSub": "Photographz",
@@ -38,45 +44,44 @@
     "playSlideshow": "Play slideshow"
   },
   "about": {
-    "eyebrow": "Our Philosophy",
-    "titlePrimary": "The art of not being ordinary.",
-    "titleMuted": "Weddings are not staged photo-ops.",
-    "intro": "Every glance across the mandapam, every unspoken tear from a parent, and every fleeting burst of laughter carries a truth that can never be rehearsed.",
-    "quoteBefore": "When you stand before our lens, the rigid postures, the clichéd smiles, and the superficial all fade away.",
-    "quoteStrong": "Ordinary stays out",
-    "quoteAfter": "— leaving only the honest, breathtaking truth of your story.",
-    "quoteCaption": "— IRAI Photography, Creative Directors",
-    "pillars": [
+    "label": "About us",
+    "title": "Stories, not poses.",
+    "titleSoft": "We photograph the moments you didn't see coming.",
+    "body1": "IPhotographz is a Chennai-based studio for weddings and celebrations. We work quietly, observe closely and let your day unfold as it truly happens — the glances, the nerves, the laughter in between.",
+    "body2": "Every frame is edited by hand and delivered as a story you can return to for a lifetime.",
+    "founderName": "[Founder name]",
+    "founderRole": "Founder & Lead Photographer",
+    "stats": [
       {
-        "num": "01",
-        "title": "Unscripted Candid Mastery",
-        "desc": "We observe like discreet photojournalists. The father holding back a tear during the Kanyadaan, the bride laughing uncontrollably with her sisters — we catch what happens between the poses."
+        "value": "500+",
+        "label": "Celebrations captured"
       },
       {
-        "num": "02",
-        "title": "Cinematic Color Artistry",
-        "desc": "Indian weddings are rich with jewel tones, temple gold, and turmeric hues. Our bespoke color grading preserves true-to-life vibrancy with filmic contrast that never turns muddy or oversaturated."
+        "value": "12",
+        "label": "Years behind the lens"
       },
       {
-        "num": "03",
-        "title": "Sacred Ritual Fluency",
-        "desc": "With over a decade of documenting Brahmin, Hindu, Telugu, Christian, and Muslim weddings, we anticipate every holy chant and milestone moment without ever obstructing the sacred ceremony."
-      },
-      {
-        "num": "04",
-        "title": "Handcrafted Heirlooms",
-        "desc": "Your memories don't belong trapped on cloud storage. Every wedding package includes handcrafted fine-art Italian leather albums and museum-grade archival prints designed to outlive us all."
+        "value": "40+",
+        "label": "Cities travelled"
       }
     ],
-    "stats": [
-      { "value": "500+", "label": "Couples immortalized" },
-      { "value": "10+", "label": "Years of craftsmanship" },
-      { "value": "100%", "label": "5-star client praise" },
-      { "value": "Worldwide", "label": "Pan-India & destination" }
-    ],
-    "cta": "Reserve your date"
+    "cta": "See our services",
+    "imageAlt": "The photographer at work during a wedding",
+    "detailAlt": "Detail shot from a wedding ceremony",
+    "cinemaWord": "IRAI",
+    "cinemaTagline": "A small Chennai studio for honest, unhurried wedding stories.",
+    "scrollHint": "Scroll",
+    "statement": "We don't direct your day. We watch it closely, wait for the moments no one plans, and keep them exactly as they felt.",
+    "studioLabel": "The studio",
+    "coverAlt": "A couple in soft evening light, photographed by IPhotographz",
+    "cinemaSubtitle": "Photographz"
   },
   "portfolio": {
+    "label": "Our portfolio",
+    "title": "Selected work.",
+    "titleSoft": "Real people, real moments.",
+    "viewAlbums": "View all albums",
+    "showMore": "Show more",
     "eyebrow": "Curated Stories",
     "titlePrimary": "Curated stories.",
     "titleMuted": "Moments frozen in timeless art.",
@@ -88,9 +93,22 @@
     "saveAria": "Save photograph to favorites",
     "savedAria": "Remove photograph from favorites",
     "zoomAria": "Open photograph in full screen",
-    "openAlbum": "View album ›"
+    "openAlbum": "View album ›",
+    "stripSwitch": "Change curve",
+    "stripHint": "Drag to explore",
+    "bandLead": "The Artistry",
+    "bandMid": "of",
+    "bandEnd": "Real Moments",
+    "galleryLabel": "Selected work"
   },
   "services": {
+    "label": "Our services",
+    "title": "Crafted for every celebration.",
+    "titleSoft": "Simple collections, tailored to you.",
+    "enquire": "Enquire",
+    "customTitle": "Something different in mind?",
+    "customBody": "Destination weddings, multi-day events or a custom brief — we'll build a collection around it.",
+    "customCta": "Request a custom quote",
     "eyebrow": "Bespoke Experiences",
     "titlePrimary": "Crafted for the extraordinary.",
     "titleMuted": "Each collection is tailored around your family traditions, venue aesthetics, and unique love story.",
@@ -138,14 +156,14 @@
     "email": "Email address *",
     "emailPlaceholder": "your@email.com",
     "eventType": "Event type *",
-    "selectEventType": "Select celebration type",
+    "selectEventType": "Choose one",
     "budget": "Estimated budget",
     "selectBudget": "Select budget range",
     "eventDate": "Event date",
     "venue": "Venue & city",
-    "venuePlaceholder": "Venue / City (e.g. Chennai, Bangalore)",
+    "venuePlaceholder": "e.g. Chennai",
     "vision": "Tell us about your vision *",
-    "visionPlaceholder": "Share your wedding plans, number of functions, specific rituals or expectations...",
+    "visionPlaceholder": "Functions, rituals, guest count, anything we should know…",
     "submit": "Submit inquiry",
     "submitting": "Sending inquiry...",
     "or": "or",
@@ -177,7 +195,14 @@
       "message": "Please share a few details about your celebration (at least 10 characters).",
       "rateLimit": "Too many requests. Please wait a minute or reach us on WhatsApp.",
       "generic": "Unable to submit right now. Please try WhatsApp concierge."
-    }
+    },
+    "optional": "Optional",
+    "formSubtitle": "It takes less than a minute.",
+    "datePlaceholder": "Pick a date",
+    "dateClear": "Clear",
+    "dateToday": "Today",
+    "datePrev": "Previous month",
+    "dateNext": "Next month"
   },
   "ctaBand": {
     "eyebrow": "Limited 2026 / 2027 commissions available",
@@ -203,12 +228,30 @@
     ],
     "experienceTitle": "Experience",
     "experience": [
-      { "label": "Our Artistic Philosophy", "href": "/#about" },
-      { "label": "Bespoke Wedding Collections", "href": "/#services" },
-      { "label": "Client Stories & Testimonials", "href": "/#reviews" },
-      { "label": "Curated Moodboards", "href": "/portfolio" },
-      { "label": "Availability & Investment", "href": "/#contact" },
-      { "label": "Frequently Asked Questions", "href": "/#contact" }
+      {
+        "label": "Our Artistic Philosophy",
+        "href": "/#about"
+      },
+      {
+        "label": "Bespoke Wedding Collections",
+        "href": "/#services"
+      },
+      {
+        "label": "Client Stories & Testimonials",
+        "href": "/#reviews"
+      },
+      {
+        "label": "Curated Moodboards",
+        "href": "/portfolio"
+      },
+      {
+        "label": "Availability & Investment",
+        "href": "/#booking"
+      },
+      {
+        "label": "Frequently Asked Questions",
+        "href": "/#contact"
+      }
     ],
     "atelierTitle": "Atelier Desk",
     "atelierFlagship": "Flagship Atelier",
@@ -227,7 +270,13 @@
   },
   "floatingWhatsApp": {
     "tooltip": "Chat with us",
-    "aria": "Chat with IRAI Photographz on WhatsApp"
+    "aria": "Chat with IRAI Photographz on WhatsApp",
+    "name": "IRAI Photographz",
+    "status": "Online · replies in minutes",
+    "typing": "typing…",
+    "message": "Hi there! Planning a wedding or a shoot? Tell us your date and we'll check availability for you.",
+    "cta": "Start chat",
+    "close": "Close message"
   },
   "albumsPage": {
     "eyebrow": "Portfolio Archive",
@@ -246,6 +295,93 @@
     "copied": "Copied!",
     "bookSimilar": "Book a similar experience",
     "moreStoriesPrimary": "More stories.",
-    "moreStoriesMuted": "Continue exploring our archive."
+    "moreStoriesMuted": "Continue exploring our archive.",
+    "viewerNext": "Next",
+    "viewerKeep": "Keep scrolling"
+  },
+  "why": {
+    "label": "Why IPhotographz?",
+    "title": "Why couples choose us.",
+    "titleSoft": "Quiet craft, considered details.",
+    "imageAlt": "A candid moment between a couple",
+    "reasons": [
+      {
+        "title": "Documentary approach",
+        "desc": "We don't stage your day. We observe it and capture it honestly."
+      },
+      {
+        "title": "A small team, fully present",
+        "desc": "Limited bookings each season, so every celebration gets our full attention."
+      },
+      {
+        "title": "Every frame hand-edited",
+        "desc": "No presets, no shortcuts. Each image is colour-graded with care."
+      },
+      {
+        "title": "On-time delivery",
+        "desc": "Sneak peeks within 72 hours and the full gallery within six weeks."
+      },
+      {
+        "title": "Heirloom albums",
+        "desc": "Fine-art printed albums designed to last for generations."
+      },
+      {
+        "title": "Safe and secure",
+        "desc": "Dual backups of every card, from the venue to the archive."
+      }
+    ]
+  },
+  "experience": {
+    "label": "Client experience",
+    "title": "From first hello to final album.",
+    "titleSoft": "A calm, simple process.",
+    "steps": [
+      {
+        "title": "Enquire",
+        "desc": "Tell us your date and plans. We reply within 24 hours."
+      },
+      {
+        "title": "Meet",
+        "desc": "A relaxed call or studio visit to understand your story and plan the coverage."
+      },
+      {
+        "title": "Celebrate",
+        "desc": "On the day, we blend in and capture everything as it unfolds."
+      },
+      {
+        "title": "Relive",
+        "desc": "Receive your hand-edited gallery and heirloom album."
+      }
+    ],
+    "testimonialsLabel": "Kind words",
+    "prev": "Previous testimonial",
+    "next": "Next testimonial",
+    "ratingText": "5.0 average from 500+ families"
+  },
+  "booking": {
+    "label": "Booking & enquiry",
+    "title": "Reserve your date.",
+    "titleSoft": "We take a limited number of celebrations each season.",
+    "intro": "Share a few details and we'll get back to you within 24 hours with availability and a tailored proposal.",
+    "notes": [
+      "Reply within 24 hours",
+      "No-obligation consultation",
+      "Custom quotes for every event"
+    ],
+    "whatsappLead": "Prefer to chat?",
+    "whatsappCta": "Message us on WhatsApp"
+  },
+  "contactInfo": {
+    "label": "Contact us",
+    "title": "Say hello.",
+    "titleSoft": "We'd love to hear from you.",
+    "studio": "Studio",
+    "phone": "Phone",
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "hours": "Hours",
+    "follow": "Follow us",
+    "directions": "Get directions",
+    "mapAlt": "Studio location"
   }
 }

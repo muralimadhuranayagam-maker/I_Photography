@@ -1,21 +1,61 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
-import { MessageCircle } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { GlassIconButton } from "@/components/ui/GlassIconButton";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+
+/** The WhatsApp mark (phone inside a speech bubble). */
+export function WhatsAppLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z" />
+    </svg>
+  );
+}
+
+const BUBBLE_DELAY_MS = 2000; // the greeting pops up this long after the button first appears
+const TYPING_MS = 1400; // "typing…" dots before the message appears
+const DISMISS_KEY = "wa-bubble-dismissed";
 
 export function FloatingWhatsApp({
   whatsappNumber,
   hiddenByMenu = false,
+  showFromId,
 }: {
   whatsappNumber: string;
   hiddenByMenu?: boolean;
+  /** Stay hidden until the visitor scrolls down to this element (and above it again). */
+  showFromId?: string;
 }) {
   const t = useTranslations("floatingWhatsApp");
+  const reduce = useReducedMotion();
   const [footerInView, setFooterInView] = useState(false);
+  const [bubble, setBubble] = useState<"hidden" | "typing" | "shown">("hidden");
+  const [reached, setReached] = useState(!showFromId);
+
+  // Hidden during the hero and the pinned About screen; appears as the statement comes up.
+  useEffect(() => {
+    if (!showFromId) return;
+    let raf = 0;
+    const check = () => {
+      raf = 0;
+      const el = document.getElementById(showFromId);
+      setReached(el ? el.getBoundingClientRect().top < window.innerHeight * 0.75 : true);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [showFromId]);
 
   useEffect(() => {
     const footer = document.getElementById("site-footer");
@@ -30,7 +70,26 @@ export function FloatingWhatsApp({
     return () => obs.disconnect();
   }, []);
 
-  const visible = !footerInView && !hiddenByMenu;
+  // Greeting bubble: once per visit (after the button first appears), until the visitor closes it.
+  const [everShown, setEverShown] = useState(!showFromId);
+  if (reached && !everShown) setEverShown(true);
+  useEffect(() => {
+    if (!everShown || sessionStorage.getItem(DISMISS_KEY)) return;
+    const a = setTimeout(() => setBubble("typing"), BUBBLE_DELAY_MS);
+    const b = setTimeout(() => setBubble("shown"), BUBBLE_DELAY_MS + TYPING_MS);
+    return () => {
+      clearTimeout(a);
+      clearTimeout(b);
+    };
+  }, [everShown]);
+
+  const closeBubble = () => {
+    sessionStorage.setItem(DISMISS_KEY, "1");
+    setBubble("hidden");
+  };
+
+  const href = buildWhatsAppUrl(whatsappNumber);
+  const visible = reached && !footerInView && !hiddenByMenu;
 
   return (
     <AnimatePresence>
@@ -40,42 +99,70 @@ export function FloatingWhatsApp({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.85, y: 12 }}
           transition={{ duration: 0.25 }}
-          className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 group flex items-center gap-2.5"
+          className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 sm:bottom-7 sm:right-7"
         >
-          {/* Tooltip */}
-          <span className="pointer-events-none hidden sm:inline-block rounded-full bg-[var(--ink)]/90 px-3.5 py-1.5 text-[12px] font-medium text-white shadow-lg opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 backdrop-blur-md">
-            {t("tooltip")}
-          </span>
-
-          <div className="relative">
-            {/* Soft 6s Pulse Ring */}
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full bg-[var(--whatsapp)]/35 animate-[ping_6s_cubic-bezier(0,0,0.2,1)_infinite]"
-            />
-
-            <GlassIconButton
-              variant="gloss-whatsapp"
-              size="lg"
-              aria-label={t("aria")}
-              asChild
-              className="relative"
-            >
-              <a
-                href={buildWhatsAppUrl(whatsappNumber)}
-                target="_blank"
-                rel="noopener noreferrer"
+          {/* Greeting bubble, like an incoming chat */}
+          <AnimatePresence>
+            {bubble !== "hidden" && (
+              <motion.div
+                initial={{ opacity: 0, y: 14, scale: 0.92 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 10, scale: 0.95 }}
+                transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0.32, duration: 0.55 }}
+                style={{ transformOrigin: "bottom right" }}
+                className="wa-bubble"
               >
-                <MessageCircle className="h-6 w-6" />
-              </a>
-            </GlassIconButton>
+                <button type="button" onClick={closeBubble} aria-label={t("close")} className="wa-bubble-close">
+                  <X className="h-3.5 w-3.5" />
+                </button>
+                <a href={href} target="_blank" rel="noopener noreferrer" onClick={closeBubble} className="block">
+                  <div className="wa-bubble-head">
+                    <span className="wa-bubble-avatar">IR</span>
+                    <span className="min-w-0">
+                      <span className="wa-bubble-name">{t("name")}</span>
+                      <span className="wa-bubble-status">
+                        <span className="wa-online-dot" />
+                        {bubble === "typing" ? t("typing") : t("status")}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="wa-bubble-msg">
+                    {bubble === "typing" ? (
+                      <span className="wa-typing" aria-label={t("typing")}>
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                    ) : (
+                      <>
+                        <p>{t("message")}</p>
+                        <span className="wa-bubble-cta">
+                          <WhatsAppLogo className="h-3.5 w-3.5" />
+                          {t("cta")}
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </a>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-            {/* Notification Dot */}
-            <span
-              aria-hidden="true"
-              className="absolute right-0.5 top-0.5 h-3 w-3 rounded-full border-2 border-white bg-[#ff3b30]"
-            />
-          </div>
+          {/* The button */}
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={t("aria")}
+            onClick={closeBubble}
+            className="wa-fab group"
+          >
+            <span aria-hidden="true" className="wa-ring" />
+            <span aria-hidden="true" className="wa-ring wa-ring-2" />
+            <WhatsAppLogo className="wa-fab-logo h-[30px] w-[30px]" />
+            {bubble !== "shown" && <span aria-hidden="true" className="wa-badge">1</span>}
+            <span className="wa-fab-tip">{t("tooltip")}</span>
+          </a>
         </motion.div>
       )}
     </AnimatePresence>

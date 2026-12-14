@@ -40,6 +40,23 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
+      name: "sectionImages",
+      type: "group",
+      label: "Homepage section photos",
+      admin: {
+        description:
+          "Photos for the About and Why sections. Leave empty to keep the placeholder photo.",
+      },
+      fields: [
+        { name: "aboutCover", label: "About — full-screen opening photo", type: "upload", relationTo: "media" },
+        { name: "aboutPortrait", label: "About — portrait", type: "upload", relationTo: "media" },
+        { name: "aboutDetail", label: "About — small detail photo", type: "upload", relationTo: "media" },
+        { name: "portfolioBand", label: "Portfolio — dark title band photo", type: "upload", relationTo: "media" },
+        { name: "bookingBackdrop", label: "Booking — background photo", type: "upload", relationTo: "media" },
+        { name: "whyFeature", label: "Why IPhotographz — side photo", type: "upload", relationTo: "media" },
+      ],
+    },
+    {
       name: "stats",
       type: "group",
       fields: [
@@ -52,13 +69,13 @@ export const SiteSettings: GlobalConfig = {
     {
       name: "whatsappNumber",
       type: "text",
-      defaultValue: "[WHATSAPP_NUMBER]",
+      defaultValue: "917806996699",
       admin: { description: "Digits with country code, e.g. 919876543210" },
     },
     {
       name: "phone",
       type: "text",
-      defaultValue: "[PHONE]",
+      defaultValue: "+91 78069 96699",
     },
     {
       name: "email",

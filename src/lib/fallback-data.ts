@@ -127,6 +127,11 @@ export const VERIFIED_UNSPLASH_POOL = [
   },
 ];
 
+/** Placeholder photo from the stock pool (swap for real client photos later). */
+export function stockPhoto(index: number, w = 1200, h?: number) {
+  return u(index, w, h);
+}
+
 function u(index: number, w = 1200, h?: number) {
   const item = VERIFIED_UNSPLASH_POOL[index % VERIFIED_UNSPLASH_POOL.length];
   return h
@@ -182,14 +187,22 @@ export function getFallbackSiteSettings(locale: Locale): SiteSettingsData {
         caption: isTa ? "மணமகள் கலைப் படம்" : "Bridal Fine-Art",
       },
     ],
+    sectionImages: {
+      aboutCover: u(12, 2000, 1250),
+      aboutPortrait: u(6, 900, 1125),
+      aboutDetail: u(10, 600, 600),
+      whyFeature: u(3, 900, 1200),
+      portfolioBand: u(4, 2000, 1250),
+      bookingBackdrop: u(9, 2000, 1250),
+    },
     stats: {
       weddingsCount: "500+",
       yearsCount: "10+",
       ratingScore: "5.0",
       praisePercent: "100%",
     },
-    whatsappNumber: "[WHATSAPP_NUMBER]",
-    phone: "[PHONE]",
+    whatsappNumber: "917806996699",
+    phone: "+91 78069 96699",
     email: "hello@iraiphotography.com",
     studioAddress: isTa
       ? "போயஸ் கார்டன், சென்னை, தமிழ்நாடு 600086"
@@ -765,6 +778,7 @@ export function getFallbackReviews(locale: Locale): ReviewItem[] {
         ? "IRAI Photography எங்களுக்குப் புகைப்படக் கலைஞர்களாகத் தோன்றவில்லை; தூய மாயாஜாலம் கொண்ட குடும்ப உறுப்பினர்களாக உணர்ந்தோம். எங்கள் ஊஞ்சல் மற்றும் முகூர்த்தப் படங்கள் என் அப்பாவின் கண்களில் இருந்த கண்ணீரையும் கௌதமும் நானும் பகிர்ந்த மென்மையான சிரிப்பையும் அப்படியே பதிவு செய்துள்ளன. இன்றும் ஆல்பத்தைப் பார்க்கும்போது மெய் சிலிர்க்கிறது."
         : "IRAI Photography did not feel like photographers; they felt like family who happened to possess pure magic. Our Oonjal and Muhurtham photos captured every tear in my father's eyes and every quiet laugh Gautham and I shared. Looking at our heirloom album still gives us chills.",
       rating: 5,
+      photo: u(7, 600, 700),
       initial: "P",
       tint: "#f4ecdd",
       order: 1,
@@ -780,6 +794,7 @@ export function getFallbackReviews(locale: Locale): ReviewItem[] {
         ? "\"Ordinary Stays Out\" என்ற இவர்களின் தாரக மந்திரம் 100% உண்மையானது. நாங்கள் இருவரும் கேமரா முன் தயங்குபவர்கள், ஆனால் குழு எங்களுக்குச் செயற்கையான போஸ்களே கொடுக்காமல் அந்திப் பொழுதில் இயல்பான தருணங்களைப் பிடித்தார்கள். பட்டு லெஹங்கா மற்றும் கடல் அலைகளின் வண்ணத் தரம் வோக் பத்திரிகைக்கு நிகரானது."
         : "Their motto \"Ordinary Stays Out\" is 100% genuine. We are both camera-shy people, but the team gave us zero stiff poses and captured spontaneous moments under the sunset. The color grading on the silk lehenga and beach waves is worthy of Vogue.",
       rating: 5,
+      photo: u(9, 600, 700),
       initial: "S",
       tint: "#d6e6f5",
       order: 2,
@@ -795,6 +810,7 @@ export function getFallbackReviews(locale: Locale): ReviewItem[] {
         ? "சுழன்றடித்த ஹல்தி கொண்டாட்டத்திலிருந்து நள்ளிரவு சங்கீத் ஆரவாரம் வரை, விருந்தினர்களின் பார்வையை மறைக்காமல் எல்லா இடங்களிலும் IRAI குழு இருந்தது. 48 மணி நேரத்தில் கிடைத்த டீசர் படங்கள் Instagram-இல் அனைவரையும் அசத்தின. எங்கள் திருமணத் திட்டமிடலில் சிறந்த முடிவு இதுவே!"
         : "From the whirlwind Haldi showers to the late-night Sangeet madness, IRAI was everywhere without ever blocking our guests' views. Their 48-hour teaser photos blew everyone away on Instagram. Best decision of our wedding planning!",
       rating: 5,
+      photo: u(11, 600, 700),
       initial: "A",
       tint: "#f6dde3",
       order: 3,
@@ -810,6 +826,7 @@ export function getFallbackReviews(locale: Locale): ReviewItem[] {
         ? "சடங்குகளின் ஒவ்வொரு நுணுக்கத்தையும் முன்கூட்டியே புரிந்துகொண்டு எங்கள் குடும்பத்தின் அத்தனை உணர்வுகளையும் இத்தாலிய ஆல்பமாக மாற்றிக் கொடுத்தார்கள்."
         : "They anticipated every ritual down to the second and transformed three days of emotion into an Italian heirloom album our grandchildren will treasure.",
       rating: 5,
+      photo: u(5, 600, 700),
       initial: "M",
       tint: "#dcebe0",
       order: 4,
@@ -823,6 +840,7 @@ export function getFallbackReviews(locale: Locale): ReviewItem[] {
         ? "இவர்களின் அமைதியான அணுகுமுறையும் ஒளியைக் கையாளும் திறனும் எங்கள் வரவேற்பு மாலையைக் காவியமாக மாற்றியது."
         : "Their calm presence during chaotic prep hours and mastery over twilight lighting turned our reception into cinema.",
       rating: 5,
+      photo: u(13, 600, 700),
       initial: "D",
       tint: "#e3dcf5",
       order: 5,
@@ -836,6 +854,7 @@ export function getFallbackReviews(locale: Locale): ReviewItem[] {
         ? "சென்னையிலிருந்து உதய்பூர் வரை எங்களுடன் பயணித்து, ஒவ்வொரு கொண்டாட்டத்தையும் உயிரோட்டமான கலைப்படைப்பாகப் பதிவு செய்தார்கள்."
         : "Travelling with us from Chennai to Udaipur, IRAI documented every celebration with effortless warmth and extraordinary artistry.",
       rating: 5,
+      photo: u(1, 600, 700),
       initial: "N",
       tint: "#f4ecdd",
       order: 6,

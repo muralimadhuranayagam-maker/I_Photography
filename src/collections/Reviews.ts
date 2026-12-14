@@ -46,8 +46,12 @@ export const Reviews: CollectionConfig = {
     },
     {
       name: "avatar",
+      label: "Couple photo",
       type: "upload",
       relationTo: "media",
+      admin: {
+        description: "Shown as a polaroid next to the review on the homepage.",
+      },
     },
     {
       name: "order",

@@ -3,11 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassIconButton } from "@/components/ui/GlassIconButton";
+import { WhatsAppLogo } from "@/components/ui/FloatingWhatsApp";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import type { AlbumItem, CategoryItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ interface SiteNavProps {
   onMenuOpenChange?: (open: boolean) => void;
 }
 
-const SECTION_IDS = ["home", "about", "portfolio", "services", "reviews", "contact"];
+const SECTION_IDS = ["home", "about", "services", "portfolio", "why", "experience", "booking", "contact"];
 
 export function SiteNav({
   categories,
@@ -36,7 +37,10 @@ export function SiteNav({
   const pathname = usePathname();
   const router = useRouter();
 
-  const [scrolled, setScrolled] = useState(false);
+  const [tone, setTone] = useState<"light" | "dark">("light");
+  const [hoverId, setHoverId] = useState<string | null>(null);
+  const [langHover, setLangHover] = useState<"en" | "ta" | null>(null);
+  const [previewSlug, setPreviewSlug] = useState("all");
   const [activeSection, setActiveSection] = useState<string>("home");
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -46,33 +50,59 @@ export function SiteNav({
     onMenuOpenChange?.(mobileOpen);
   }, [mobileOpen, onMenuOpenChange]);
 
+  // Light or dark glass: look at what is behind the bar (three points across it)
+  // and use the colour of the nearest solid background there.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
+    const header = navRef.current;
+    if (!header) return;
+    // Colours can come back as lab()/oklch(); let a 1px canvas turn them into RGB.
+    const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const toRgba = (color: string) => {
+      if (!ctx) return [255, 255, 255, 0];
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = "rgba(0,0,0,0)";
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+    };
+    const isDarkAt = (x: number, y: number) => {
+      const under = document.elementsFromPoint(x, y).find((el) => !header.contains(el));
+      for (let el: Element | null = under ?? null; el; el = el.parentElement) {
+        const [r, g, b, a] = toRgba(getComputedStyle(el).backgroundColor);
+        if (a < 128) continue; // mostly see-through: look further down
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b < 110;
+      }
+      return false;
+    };
+    let queued = false;
+    const check = () => {
+      queued = false;
+      const y = header.getBoundingClientRect().height / 2;
+      const w = window.innerWidth;
+      const votes = [0.15, 0.5, 0.85].filter((f) => isDarkAt(w * f, y)).length;
+      setTone(votes >= 2 ? "dark" : "light");
+      // Current section: the one crossing 40% of the screen height.
+      if (pathname === "/") {
+        const line = window.innerHeight * 0.4;
+        const hit = SECTION_IDS.find((id) => {
+          const r = document.getElementById(id)?.getBoundingClientRect();
+          return r ? r.top <= line && r.bottom > line : false;
+        });
+        if (hit) setActiveSection(hit);
+      }
+    };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(check);
+    };
+    check();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    if (pathname !== "/") return;
-    const observers: IntersectionObserver[] = [];
-    SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              setActiveSection(id);
-            }
-          });
-        },
-        { rootMargin: "-35% 0px -55% 0px", threshold: 0.01 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach((o) => o.disconnect());
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -92,14 +122,19 @@ export function SiteNav({
     router.replace(`${pathname}${hash}`, { locale: targetLocale });
   };
 
-  const navLinks = [
-    { id: "home", label: t("home"), href: "/#home" },
-    { id: "about", label: t("about"), href: "/#about" },
-    { id: "portfolio", label: t("portfolio"), href: "/#portfolio", hasMega: true },
-    { id: "services", label: t("services"), href: "/#services" },
-    { id: "reviews", label: t("reviews"), href: "/#reviews" },
-    { id: "contact", label: t("contact"), href: "/#contact" },
+  // Client's section order. Home (logo) and Booking (the "Book your date" button)
+  // are left out of the desktop bar to keep it light; the mobile menu lists all eight.
+  const allLinks = [
+    { id: "home", label: t("home"), href: "/#home", desktop: false },
+    { id: "about", label: t("about"), href: "/#about", desktop: true },
+    { id: "services", label: t("services"), href: "/#services", desktop: true },
+    { id: "portfolio", label: t("portfolio"), href: "/#portfolio", hasMega: true, desktop: true },
+    { id: "why", label: t("why"), href: "/#why", desktop: true },
+    { id: "experience", label: t("experience"), href: "/#experience", desktop: true },
+    { id: "booking", label: t("booking"), href: "/#booking", desktop: false },
+    { id: "contact", label: t("contact"), href: "/#contact", desktop: true },
   ];
+  const navLinks = allLinks.filter((l) => l.desktop);
 
   const handleCategoryClick = (slug: string) => {
     setMegaOpen(false);
@@ -116,62 +151,78 @@ export function SiteNav({
 
   const isHome = pathname === "/";
 
+  // Photo shown beside the category list: the hovered category's, or a featured cover for "All works".
+  const hovered = categories.find((c) => c.slug === previewSlug);
+  const previewImage =
+    hovered?.previewImage ||
+    featuredAlbums[0]?.coverImage.url ||
+    categories.find((c) => c.previewImage)?.previewImage;
+  const previewName = hovered?.name ?? t("allWorks");
+
   return (
     <header
       ref={navRef}
       onMouseLeave={() => setMegaOpen(false)}
-      className={cn(
-        "sticky top-0 z-50 w-full transition-colors duration-300",
-        scrolled || megaOpen
-          ? "bg-white/75 backdrop-blur-xl backdrop-saturate-[180%] border-b border-[var(--hairline)]/80"
-          : "bg-white/72 backdrop-blur-xl backdrop-saturate-[180%] border-b border-transparent"
-      )}
+      data-tone={megaOpen ? "light" : tone}
+      className="nav-veil sticky top-0 z-50 w-full"
     >
       <div className="container-apple flex h-[52px] items-center justify-between gap-3">
-        {/* Left: Monogram + IRAI wordmark + Photographz */}
+        {/* Left: IR IPHOTOGRAPHZ logo (Ordinary Staysout) */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] rounded-lg"
+          aria-label="IPHOTOGRAPHZ — home"
+          className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] rounded-sm"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--ink)]/15 bg-[var(--surface)] text-[11px] font-wordmark font-bold tracking-tight text-[var(--ink)] shadow-xs"
-          >
-            IR
-          </span>
-          <span className="flex items-baseline gap-1.5">
-            <span className="font-wordmark text-[21px] font-semibold leading-none tracking-tight text-[var(--ink)]">
-              IRAI
-            </span>
-            <span className="hidden sm:inline text-[12px] font-medium text-[var(--muted)]">
-              Photographz
-            </span>
-          </span>
+          <Image
+            src="/brand/iphotographz-logo.png"
+            alt="IPHOTOGRAPHZ — Ordinary Staysout"
+            width={447}
+            height={81}
+            priority
+            className="nav-tone-logo h-[34px] w-auto sm:h-[42px]"
+          />
         </Link>
 
         {/* Center: Desktop nav links */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-6">
+        <nav
+          aria-label="Main navigation"
+          // Tamil labels are longer: show the pill from 1280px, use the menu button below that.
+          className={cn("nav-glass hidden", locale === "ta" ? "xl:flex" : "lg:flex")}
+          onMouseLeave={() => setHoverId(null)}
+        >
           {navLinks.map((item) => {
             const isActive =
               (isHome && activeSection === item.id) ||
               (!isHome && item.id === "portfolio" && pathname.startsWith("/portfolio"));
+            // The glass lens sits under the hovered link, or else the current section.
+            const lensHere = hoverId ? hoverId === item.id : megaOpen ? !!item.hasMega : isActive;
+            const lens = lensHere ? (
+              <motion.span
+                layoutId="nav-glass-lens"
+                aria-hidden="true"
+                className="nav-glass-lens"
+                transition={{ type: "spring", bounce: 0.28, duration: 0.5 }}
+              />
+            ) : null;
 
             if (item.hasMega) {
               return (
                 <div
                   key={item.id}
                   className="relative flex items-center"
-                  onMouseEnter={() => setMegaOpen(true)}
+                  onMouseEnter={() => {
+                    setMegaOpen(true);
+                    setHoverId(item.id);
+                  }}
                 >
                   <button
                     type="button"
                     aria-expanded={megaOpen}
                     onClick={() => setMegaOpen((v) => !v)}
-                    className={cn(
-                      "relative inline-flex items-center gap-1 py-2 text-[13px] font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] rounded",
-                      isActive ? "text-[var(--ink)]" : "text-[var(--ink)]/80 hover:text-[var(--ink)]"
-                    )}
+                    data-on={lensHere}
+                    className="nav-glass-link cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]"
                   >
+                    {lens}
                     <span>{item.label}</span>
                     <ChevronDown
                       className={cn(
@@ -179,12 +230,6 @@ export function SiteNav({
                         megaOpen && "rotate-180"
                       )}
                     />
-                    {isActive && (
-                      <span
-                        aria-hidden="true"
-                        className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--gold)]"
-                      />
-                    )}
                   </button>
                 </div>
               );
@@ -194,18 +239,17 @@ export function SiteNav({
               <Link
                 key={item.id}
                 href={item.href}
-                className={cn(
-                  "relative py-2 text-[13px] font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] rounded",
-                  isActive ? "text-[var(--ink)]" : "text-[var(--ink)]/80 hover:text-[var(--ink)]"
-                )}
+                data-on={lensHere}
+                aria-current={isActive ? "true" : undefined}
+                onMouseEnter={() => {
+                  setHoverId(item.id);
+                  setMegaOpen(false);
+                }}
+                onFocus={() => setHoverId(item.id)}
+                className="nav-glass-link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]"
               >
+                {lens}
                 {item.label}
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-[var(--gold)]"
-                  />
-                )}
               </Link>
             );
           })}
@@ -213,151 +257,156 @@ export function SiteNav({
 
         {/* Right: Locale toggle + WhatsApp + Book CTA + Mobile hamburger */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* EN | த Glass-dark toggle */}
+          {/* Language: glass segmented switch with a sliding lens */}
           <div
             role="group"
             aria-label="Language switcher"
-            className="glass-btn glass-btn-glass-dark h-[34px] px-1 text-[12px] font-semibold"
+            className="nav-glass nav-lang flex"
+            onMouseLeave={() => setLangHover(null)}
           >
-            <button
-              type="button"
-              onClick={() => switchLocale("en")}
-              className={cn(
-                "rounded-full px-2 py-1 transition-colors cursor-pointer",
-                locale === "en"
-                  ? "bg-[var(--ink)] text-white"
-                  : "text-[var(--ink)]/75 hover:text-[var(--ink)]"
-              )}
-            >
-              EN
-            </button>
-            <span className="text-[var(--hairline)]">|</span>
-            <button
-              type="button"
-              onClick={() => switchLocale("ta")}
-              className={cn(
-                "rounded-full px-2 py-1 transition-colors cursor-pointer",
-                locale === "ta"
-                  ? "bg-[var(--ink)] text-white"
-                  : "text-[var(--ink)]/75 hover:text-[var(--ink)]"
-              )}
-            >
-              த
-            </button>
+            {(["en", "ta"] as const).map((code) => {
+              const lensHere = langHover ? langHover === code : locale === code;
+              return (
+                <button
+                  key={code}
+                  type="button"
+                  lang={code}
+                  aria-pressed={locale === code}
+                  aria-label={code === "en" ? "English" : "தமிழ்"}
+                  onClick={() => switchLocale(code)}
+                  onMouseEnter={() => setLangHover(code)}
+                  data-on={lensHere}
+                  className="nav-glass-link nav-lang-option cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]"
+                >
+                  {lensHere && (
+                    <motion.span
+                      layoutId="nav-lang-lens"
+                      aria-hidden="true"
+                      className="nav-glass-lens"
+                      transition={{ type: "spring", bounce: 0.3, duration: 0.45 }}
+                    />
+                  )}
+                  {code === "en" ? "EN" : "த"}
+                </button>
+              );
+            })}
           </div>
 
-          <GlassIconButton
-            variant="glass-dark"
-            size="sm"
-            aria-label={t("whatsappAria")}
-            asChild
-            className="hidden sm:inline-flex"
-          >
-            <a
-              href={buildWhatsAppUrl(whatsappNumber)}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <MessageCircle className="h-4 w-4 text-[var(--whatsapp)]" />
-            </a>
-          </GlassIconButton>
-
-          <GlassButton
-            variant="gloss-ink"
-            size="sm"
-            asChild
-            className="hidden sm:inline-flex"
-          >
-            <Link href="/#contact">{t("bookCta")}</Link>
-          </GlassButton>
+          {/* Book: glass capsule with a light sweep and a turning arrow */}
+          <Link href="/#booking" className="nav-book group hidden sm:inline-flex">
+            <span className="nav-book-sheen" aria-hidden="true" />
+            <span className="relative">{t("bookCta")}</span>
+            <span className="nav-book-icon" aria-hidden="true">
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+            </span>
+          </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label={t("menuAria")}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink)] hover:bg-black/5 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]"
+            className={cn("nav-tone-ink inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--ink)] hover:bg-black/5", locale === "ta" ? "xl:hidden" : "lg:hidden", "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]")}
           >
             <Menu className="h-5 w-5" />
           </button>
         </div>
       </div>
 
-      {/* Apple-style Portfolio Mega Panel */}
+      {/* Portfolio panel: editorial serif index + live photo preview, on glass */}
       <AnimatePresence>
         {megaOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-            className="hidden lg:block absolute left-0 right-0 top-[52px] border-b border-[var(--hairline)] bg-white/90 backdrop-blur-2xl backdrop-saturate-[180%] shadow-xl"
+            initial={{ opacity: 0, y: -10, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.99 }}
+            transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+            className="pointer-events-none absolute inset-x-0 top-[52px] hidden px-4 lg:block"
           >
-            <div className="container-apple grid grid-cols-12 gap-8 py-8">
-              <div className="col-span-5 space-y-3">
-                <p className="eyebrow-gold">{t("portfolio")}</p>
-                <div className="grid grid-cols-2 gap-x-6 gap-y-2">
-                  <button
-                    type="button"
-                    onClick={() => handleCategoryClick("all")}
-                    className="flex items-center justify-between rounded-lg py-1.5 text-left text-[15px] font-medium text-[var(--ink)] hover:text-[var(--link)] cursor-pointer"
-                  >
-                    <span>{t("allWorks")}</span>
-                    <span className="text-xs text-[var(--subtle)]">{totalPhotosCount}</span>
-                  </button>
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.slug}
-                      type="button"
-                      onClick={() => handleCategoryClick(cat.slug)}
-                      className="flex items-center justify-between rounded-lg py-1.5 text-left text-[15px] font-medium text-[var(--ink)] hover:text-[var(--link)] cursor-pointer"
-                    >
-                      <span className="truncate pr-2">{cat.name}</span>
-                      <span className="text-xs text-[var(--subtle)]">{cat.count}</span>
-                    </button>
-                  ))}
+            {/* pt-2 is a hover bridge from the bar to the card; only the card area keeps the panel open */}
+            <div className="pointer-events-auto mx-auto max-w-[860px] pt-2">
+            <div className="mega-glass p-6">
+              <div className="flex gap-7">
+                {/* Categories */}
+                <div className="min-w-0 flex-1">
+                  <p className="mega-eyebrow">{t("portfolio")}</p>
+                  <ol className="mt-3 columns-2 gap-x-7" onMouseLeave={() => setPreviewSlug("all")}>
+                    {[{ slug: "all", name: t("allWorks"), count: totalPhotosCount }, ...categories].map((cat, i) => (
+                      <li key={cat.slug} className="break-inside-avoid">
+                        <button
+                          type="button"
+                          onClick={() => handleCategoryClick(cat.slug)}
+                          onMouseEnter={() => setPreviewSlug(cat.slug)}
+                          onFocus={() => setPreviewSlug(cat.slug)}
+                          data-on={previewSlug === cat.slug}
+                          className="mega-cat group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]"
+                        >
+                          <span className="mega-cat-num">{String(i + 1).padStart(2, "0")}</span>
+                          <span className="mega-cat-name">{cat.name}</span>
+                          <span className="mega-cat-count">{cat.count}</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-                <div className="pt-2">
-                  <Link
-                    href="/portfolio"
-                    onClick={() => setMegaOpen(false)}
-                    className="text-[14px] font-medium text-[var(--link)] hover:underline"
-                  >
-                    {t("viewAllAlbums")}
-                  </Link>
+
+                {/* Portrait preview of the hovered category */}
+                <div className="relative aspect-[4/5] w-[188px] shrink-0 overflow-hidden rounded-[18px] bg-black/5">
+                  <AnimatePresence initial={false}>
+                    {previewImage && (
+                      <motion.div
+                        key={previewImage}
+                        className="absolute inset-0"
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.45, ease: [0.2, 0.8, 0.2, 1] }}
+                      >
+                        <Image src={previewImage} alt="" fill sizes="190px" className="object-cover" />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                  <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.6),transparent_50%)]" />
+                  <p className="mega-preview-name">{previewName}</p>
                 </div>
               </div>
 
-              <div className="col-span-7 space-y-3">
-                <p className="eyebrow-gold">{t("featuredStories")}</p>
-                <div className="grid grid-cols-3 gap-4">
-                  {featuredAlbums.slice(0, 3).map((alb) => (
-                    <Link
-                      key={alb.slug}
-                      href={`/portfolio/${alb.slug}`}
-                      onClick={() => setMegaOpen(false)}
-                      className="group space-y-2"
-                    >
-                      <div className="relative aspect-[4/3] overflow-hidden rounded-[14px] bg-black/5">
-                        <Image
-                          src={alb.coverImage.url}
-                          alt={alb.coverImage.alt || alb.title}
-                          fill
-                          sizes="220px"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      </div>
-                      <div>
-                        <p className="text-[13px] font-semibold text-[var(--ink)] group-hover:text-[var(--link)] truncate">
-                          {alb.title}
-                        </p>
-                        <p className="text-[12px] text-[var(--muted)] truncate">
-                          {alb.city}
-                        </p>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
+              {/* Featured collections strip + all albums */}
+              <div className="mt-5 border-t border-black/[0.07] pt-4">
+                <p className="mega-eyebrow">{t("featuredStories")}</p>
               </div>
+              <div className="mt-2 flex items-center gap-4">
+                <ul className="-ml-1.5 flex min-w-0 flex-1 gap-1">
+                  {featuredAlbums.slice(0, 3).map((alb) => (
+                    <li key={alb.slug} className="min-w-0 flex-1">
+                      <Link
+                        href={`/portfolio/${alb.slug}`}
+                        onClick={() => setMegaOpen(false)}
+                        title={alb.title}
+                        className="mega-story group"
+                      >
+                        <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-[10px] bg-black/5">
+                          <Image
+                            src={alb.coverImage.url}
+                            alt={alb.coverImage.alt || alb.title}
+                            fill
+                            sizes="36px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-110"
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="mega-story-title">{alb.title}</span>
+                          <span className="mega-story-city">{alb.city}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/portfolio" onClick={() => setMegaOpen(false)} className="mega-all shrink-0">
+                  {t("viewAllAlbums").replace(/\s*›\s*$/, "")}
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
+                </Link>
+              </div>
+            </div>
             </div>
           </motion.div>
         )}
@@ -371,7 +420,10 @@ export function SiteNav({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] flex flex-col justify-between bg-white/95 backdrop-blur-2xl p-6 lg:hidden"
+            className={cn(
+              "fixed inset-0 z-[100] flex flex-col justify-between bg-white/95 backdrop-blur-2xl p-6",
+              locale === "ta" ? "xl:hidden" : "lg:hidden"
+            )}
           >
             <div className="flex items-center justify-between">
               <span className="font-wordmark text-2xl font-semibold text-[var(--ink)]">
@@ -388,7 +440,7 @@ export function SiteNav({
             </div>
 
             <nav aria-label="Mobile navigation" className="my-auto flex flex-col gap-3">
-              {navLinks.map((item, idx) => (
+              {allLinks.map((item, idx) => (
                 <motion.div
                   key={item.id}
                   initial={{ opacity: 0, y: 16 }}
@@ -398,7 +450,7 @@ export function SiteNav({
                   <Link
                     href={item.id === "portfolio" ? "/portfolio" : item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="block py-1 text-[30px] font-semibold leading-tight tracking-tight text-[var(--ink)] hover:text-[var(--gold)]"
+                    className="block py-1 font-display text-[28px] font-medium leading-tight tracking-tight text-[var(--ink)] hover:opacity-60"
                   >
                     {item.label}
                   </Link>
@@ -414,14 +466,14 @@ export function SiteNav({
                   className="flex-1"
                   asChild
                 >
-                  <Link href="/#contact" onClick={() => setMobileOpen(false)}>
+                  <Link href="/#booking" onClick={() => setMobileOpen(false)}>
                     {t("bookCta")}
                   </Link>
                 </GlassButton>
                 <GlassButton
                   variant="gloss-whatsapp"
                   size="lg"
-                  icon={<MessageCircle className="h-5 w-5" />}
+                  icon={<WhatsAppLogo className="h-5 w-5" />}
                   iconPosition="left"
                   asChild
                 >

@@ -1,17 +1,16 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { AnnouncementRibbon } from "@/components/sections/AnnouncementRibbon";
 import { SiteNav } from "@/components/sections/SiteNav";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { AboutSection } from "@/components/sections/AboutSection";
-import { PortfolioSection } from "@/components/sections/PortfolioSection";
 import { ServicesSection } from "@/components/sections/ServicesSection";
-import { ReviewsSection } from "@/components/sections/ReviewsSection";
-import { InstagramSection } from "@/components/sections/InstagramSection";
-import { ContactForm } from "@/components/sections/ContactForm";
-import { FinalCtaBand } from "@/components/sections/FinalCtaBand";
+import { PortfolioSection } from "@/components/sections/PortfolioSection";
+import { WhySection } from "@/components/sections/WhySection";
+import { ExperienceSection } from "@/components/sections/ExperienceSection";
+import { BookingSection } from "@/components/sections/BookingSection";
+import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import type {
@@ -31,7 +30,8 @@ interface HomePageClientProps {
   photos: PhotoItem[];
   services: ServiceItem[];
   reviews: ReviewItem[];
-  instagramPosts: InstagramPostItem[];
+  /** Still provided by the page; the Instagram section is not part of the client's layout. */
+  instagramPosts?: InstagramPostItem[];
 }
 
 function EventParamReader({
@@ -56,23 +56,20 @@ export function HomePageClient({
   photos,
   services,
   reviews,
-  instagramPosts,
 }: HomePageClientProps) {
   const [activeCategory, setActiveCategory] = useState("all");
   const [prefilledEventType, setPrefilledEventType] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const featuredAlbums = albums.filter((a) => a.featured);
-  const ctaBackdrop =
-    photos[0]?.image.url || settings.heroSlides[0]?.image.url || "";
+  // First portfolio photos, shown on the curved strip inside About.
+  const stripPhotos = useMemo(() => photos.slice(0, 14), [photos]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg)]">
+    <div className="min-h-screen flex flex-col bg-white">
       <Suspense fallback={null}>
         <EventParamReader onEvent={setPrefilledEventType} />
       </Suspense>
-
-      <AnnouncementRibbon customText={settings.ribbonText} />
 
       <SiteNav
         categories={categories}
@@ -84,39 +81,35 @@ export function HomePageClient({
       />
 
       <main className="flex-1">
-        <HeroSection slides={settings.heroSlides} stats={settings.stats} />
+        {/* Client's order: 1 Home · 2 About · 3 Services · 4 Portfolio · 5 Why us ·
+            6 Client experience · 7 Booking & enquiry · 8 Contact */}
+        <HeroSection />
 
-        <AboutSection />
-
-        <PortfolioSection
-          categories={categories}
-          photos={photos}
-          activeCategory={activeCategory}
-          onCategoryChange={setActiveCategory}
-        />
+        <AboutSection images={settings.sectionImages} stripPhotos={stripPhotos} />
 
         <ServicesSection
           services={services}
           onBookExperience={(key) => setPrefilledEventType(key)}
         />
 
-        <ReviewsSection reviews={reviews} />
-
-        <InstagramSection
-          posts={instagramPosts}
-          handle={settings.instagramHandle}
-          instagramUrl={settings.instagramUrl}
+        <PortfolioSection
+          bandImage={settings.sectionImages.portfolioBand}
+          categories={categories}
+          photos={photos}
+          activeCategory={activeCategory}
+          onCategoryChange={setActiveCategory}
         />
 
-        <ContactForm
+        <WhySection image={settings.sectionImages.whyFeature} />
+
+        <ExperienceSection reviews={reviews} />
+
+        <BookingSection
           settings={settings}
           prefilledEventType={prefilledEventType}
         />
 
-        <FinalCtaBand
-          backdropImage={ctaBackdrop}
-          whatsappNumber={settings.whatsappNumber}
-        />
+        <ContactSection settings={settings} />
       </main>
 
       <Footer settings={settings} />
@@ -124,6 +117,7 @@ export function HomePageClient({
       <FloatingWhatsApp
         whatsappNumber={settings.whatsappNumber}
         hiddenByMenu={mobileMenuOpen}
+        showFromId="about-statement"
       />
     </div>
   );
