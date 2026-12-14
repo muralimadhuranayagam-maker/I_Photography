@@ -47,10 +47,16 @@ export function SmoothScrollProvider({
       ) {
         return;
       }
+      if (hash === "#home") {
+        e.preventDefault();
+        lenis.scrollTo(0);
+        window.history.replaceState(null, "", hash);
+        return;
+      }
       const el = document.querySelector(hash);
       if (el) {
         e.preventDefault();
-        lenis.scrollTo(el as HTMLElement, { offset: -68 });
+        lenis.scrollTo(el as HTMLElement, { offset: -64 });
         window.history.replaceState(null, "", hash);
       }
     };
