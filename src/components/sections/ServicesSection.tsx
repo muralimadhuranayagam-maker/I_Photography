@@ -26,7 +26,7 @@ export function ServicesSection({
   };
 
   return (
-    <section id="services" className="mono-section bg-[#f7f7f7]">
+    <section id="services" className="mono-section pt-11 md:pt-[68px] bg-[#f7f7f7]">
       <div className="container-apple space-y-14 md:space-y-20">
         <Reveal>
           <MonoHeading

@@ -266,7 +266,8 @@ async function loadSiteData(locale: Locale): Promise<SiteData> {
 }
 
 /** Kept until something is saved in the admin (see hooks/refreshSite), re-checked hourly as a safety net. */
-const loadCachedSiteData = unstable_cache(loadSiteData, ["site-data"], {
+// Raise the version when the built-in default content changes, so an old copy isn't reused.
+const loadCachedSiteData = unstable_cache(loadSiteData, ["site-data", "v3"], {
   tags: [SITE_CONTENT_TAG],
   revalidate: 3600,
 });

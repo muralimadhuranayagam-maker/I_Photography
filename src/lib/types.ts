@@ -95,6 +95,7 @@ export interface SiteSettingsData {
   sectionImages: {
     aboutCover: string;
     aboutPortrait: string;
+    /** Empty shows the "IR" brand card instead of a photo. */
     aboutDetail: string;
     whyFeature: string;
     portfolioBand: string;

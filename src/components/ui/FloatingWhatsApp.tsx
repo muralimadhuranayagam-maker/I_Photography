@@ -15,6 +15,25 @@ export function WhatsAppLogo({ className }: { className?: string }) {
   );
 }
 
+/** The green rounded square behind the mark, shaped like an iPhone app icon. */
+function WhatsAppTile({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 60 60" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id="wa-tile-green" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.08" stopColor="#00ff68" />
+          <stop offset="0.5" stopColor="#00e744" />
+          <stop offset="1" stopColor="#00d21c" />
+        </linearGradient>
+      </defs>
+      <path
+        fill="url(#wa-tile-green)"
+        d="M0 20C0 3.9 3.9 0 20 0H40C56.1 0 60 3.9 60 20V40C60 56.1 56.1 60 40 60H20C3.9 60 0 56.1 0 40Z"
+      />
+    </svg>
+  );
+}
+
 const BUBBLE_DELAY_MS = 2000; // the greeting pops up this long after the button first appears
 const TYPING_MS = 1400; // "typing…" dots before the message appears
 const DISMISS_KEY = "wa-bubble-dismissed";
@@ -159,7 +178,8 @@ export function FloatingWhatsApp({
           >
             <span aria-hidden="true" className="wa-ring" />
             <span aria-hidden="true" className="wa-ring wa-ring-2" />
-            <WhatsAppLogo className="wa-fab-logo h-[30px] w-[30px]" />
+            <WhatsAppTile className="wa-fab-tile" />
+            <WhatsAppLogo className="wa-fab-logo" />
             {bubble !== "shown" && <span aria-hidden="true" className="wa-badge">1</span>}
             <span className="wa-fab-tip">{t("tooltip")}</span>
           </a>

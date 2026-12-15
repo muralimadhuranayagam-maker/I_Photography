@@ -49,7 +49,7 @@
     "titleSoft": "We photograph the moments you didn't see coming.",
     "body1": "IPhotographz is a Chennai-based studio for weddings and celebrations. We work quietly, observe closely and let your day unfold as it truly happens — the glances, the nerves, the laughter in between.",
     "body2": "Every frame is edited by hand and delivered as a story you can return to for a lifetime.",
-    "founderName": "[Founder name]",
+    "founderName": "Irai Anbu Dhanapal",
     "founderRole": "Founder & Lead Photographer",
     "stats": [
       {
@@ -66,15 +66,34 @@
       }
     ],
     "cta": "See our services",
-    "imageAlt": "The photographer at work during a wedding",
-    "detailAlt": "Detail shot from a wedding ceremony",
+    "imageAlt": "Irai Anbu Dhanapal, founder of IPhotographz, looking through the camera",
+    "detailAlt": "Behind the scenes with IPhotographz",
     "cinemaWord": "IRAI",
     "cinemaTagline": "A small Chennai studio for honest, unhurried wedding stories.",
     "scrollHint": "Scroll",
     "statement": "We don't direct your day. We watch it closely, wait for the moments no one plans, and keep them exactly as they felt.",
     "studioLabel": "The studio",
     "coverAlt": "A couple in soft evening light, photographed by IPhotographz",
-    "cinemaSubtitle": "Photographz"
+    "cinemaSubtitle": "Photographz",
+    "beginnings": {
+      "label": "Where it begins",
+      "title": "With gratitude.",
+      "titleSoft": "To the two who stood with us from the start.",
+      "sownthar": {
+        "name": "Sownthar",
+        "studio": "CRUZ Photography",
+        "photoAlt": "Sownthar of CRUZ Photography, holding a camera",
+        "text1": "Every journey has an inspiration that shapes its beginning.",
+        "text2": "For IPhotographz, that inspiration was <b>CRUZ Photography</b>, led by <b>Sownthar</b> — the driving influence behind our decision to begin this journey."
+      },
+      "muthuraj": {
+        "name": "Muthuraj",
+        "studio": "Studio Green Photography",
+        "photoAlt": "Muthuraj of Studio Green Photography, taking a photo",
+        "text1": "We also extend our sincere gratitude to <b>Muthuraj</b> of <b>Studio Green Photography</b> for his invaluable support and encouragement from day one.",
+        "text2": "We remain grateful to those who helped shape our beginnings."
+      }
+    }
   },
   "portfolio": {
     "label": "Our portfolio",

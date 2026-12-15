@@ -6,8 +6,11 @@ import "yet-another-react-lightbox/styles.css";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { FramedPortrait } from "@/components/ui/FramedPortrait";
 import { MonoHeading } from "@/components/ui/MonoHeading";
 import { Reveal } from "@/components/motion/Reveal";
+import { AboutBeginnings } from "@/components/sections/AboutBeginnings";
 import { AboutCinema } from "@/components/sections/AboutCinema";
 import type { PhotoItem, SiteSettingsData } from "@/lib/types";
 
@@ -47,24 +50,21 @@ export function AboutSection({
         slides={stripPhotos.map((p) => ({ src: p.image.url, alt: p.image.alt || p.title }))}
       />
 
-      <div className="mono-section">
-      <div className="container-apple grid grid-cols-1 items-center gap-16 lg:grid-cols-12 lg:gap-20">
-        {/* Photos: portrait with an offset outline + a small detail shot */}
+      <div className="mono-section pb-11 md:pb-[68px]">
+      {/* The people who inspired the studio come first, then the owner */}
+      <AboutBeginnings />
+      <div className="container-apple mt-24 grid grid-cols-1 items-center gap-16 md:mt-32 lg:grid-cols-12 lg:gap-20">
+        {/* Photos: the owner's portrait with an offset outline + the brand card
+            (or a small photo, once one is uploaded in Site settings) */}
         <Reveal className="relative lg:col-span-5">
-          <div className="relative mr-[18px] mb-[18px] sm:mr-10">
-            <div className="frame-offset">
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#f2f2f2]">
-                <Image
-                  src={images.aboutPortrait}
-                  alt={t("imageAlt")}
-                  fill
-                  sizes="(min-width: 1024px) 38vw, 90vw"
-                  className="object-cover grayscale"
-                />
-              </div>
-            </div>
-            <div className="absolute -bottom-10 -right-2 hidden w-[42%] border-[6px] border-white bg-white shadow-[0_20px_50px_rgba(0,0,0,0.12)] sm:block sm:-right-10">
-              <div className="relative aspect-square overflow-hidden">
+          <FramedPortrait
+            src={images.aboutPortrait}
+            alt={t("imageAlt")}
+            sizes="(min-width: 1024px) 38vw, 90vw"
+            className="mr-10 mb-[18px]"
+            cardClassName="-bottom-8 -right-8 w-[42%] border-[5px] sm:-bottom-10 sm:-right-10 sm:border-[6px]"
+            card={
+              images.aboutDetail ? (
                 <Image
                   src={images.aboutDetail}
                   alt={t("detailAlt")}
@@ -72,8 +72,23 @@ export function AboutSection({
                   sizes="240px"
                   className="object-cover"
                 />
-              </div>
-            </div>
+              ) : (
+                <div
+                  aria-hidden
+                  className="@container flex h-full flex-col items-center justify-center gap-[10%] bg-[#0b0b0b] text-white"
+                >
+                  <BrandMark className="w-[48%]" />
+                  <span className="whitespace-nowrap pl-[0.28em] text-[5cqw] uppercase leading-none tracking-[0.28em] text-white/80">
+                    Ordinary Staysout
+                  </span>
+                </div>
+              )
+            }
+          />
+          {/* Who this is: the owner's name sits right under the portrait */}
+          <div className="mt-12">
+            <p className="person-name">{t("founderName")}</p>
+            <p className="person-role">{t("founderRole")}</p>
           </div>
         </Reveal>
 
@@ -92,14 +107,6 @@ export function AboutSection({
             <div className="mt-8 max-w-xl space-y-5 text-[16px] leading-[1.75] text-[#5c5c5c] sm:text-[17px]">
               <p>{t("body1")}</p>
               <p>{t("body2")}</p>
-            </div>
-            <div className="mt-8 border-l border-[#0a0a0a] pl-4">
-              <p className="font-display text-[17px] font-medium text-[#0a0a0a]">
-                {t("founderName")}
-              </p>
-              <p className="text-[13px] tracking-wide text-[#8a8a8a]">
-                {t("founderRole")}
-              </p>
             </div>
           </Reveal>
 

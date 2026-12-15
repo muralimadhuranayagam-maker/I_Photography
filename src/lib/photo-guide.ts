@@ -44,13 +44,19 @@ export const PHOTO_GUIDES = {
     note: `Phones show only the middle, so keep people near the centre. ${BLACK_AND_WHITE}`,
   },
   aboutPortrait: {
-    place: "About: portrait",
+    place: "About: owner's portrait",
     shape: "Tall",
     ratio: [4, 5],
     size: [1200, 1500],
     note: BLACK_AND_WHITE,
   },
-  aboutDetail: { place: "About: small detail photo", shape: "Square", ratio: [1, 1], size: [1000, 1000] },
+  aboutDetail: {
+    place: "About: small photo beside the owner",
+    shape: "Square",
+    ratio: [1, 1],
+    size: [1000, 1000],
+    note: "Best with a photo of the owner at work. Leave it empty to show the black IR logo card.",
+  },
   portfolioBand: {
     place: "Portfolio: title band",
     shape: "Wide",

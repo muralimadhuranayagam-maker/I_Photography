@@ -100,14 +100,14 @@ export const SiteSettings: GlobalConfig = {
                 },
                 {
                   name: "aboutPortrait",
-                  label: "About: portrait",
+                  label: "About: owner's portrait",
                   type: "upload",
                   relationTo: "media",
                   admin: { components: { beforeInput: [photoSizeNote("aboutPortrait")] } },
                 },
                 {
                   name: "aboutDetail",
-                  label: "About: small detail photo",
+                  label: "About: small photo beside the owner",
                   type: "upload",
                   relationTo: "media",
                   admin: { components: { beforeInput: [photoSizeNote("aboutDetail")] } },

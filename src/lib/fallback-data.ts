@@ -189,8 +189,8 @@ export function getFallbackSiteSettings(locale: Locale): SiteSettingsData {
     ],
     sectionImages: {
       aboutCover: u(12, 2000, 1250),
-      aboutPortrait: u(6, 900, 1125),
-      aboutDetail: u(10, 600, 600),
+      aboutPortrait: "/about/founder.jpg",
+      aboutDetail: "", // empty = the black "IR" brand card
       whyFeature: u(3, 900, 1200),
       portfolioBand: u(4, 2000, 1250),
       bookingBackdrop: u(9, 2000, 1250),
