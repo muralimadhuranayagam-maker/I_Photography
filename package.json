@@ -2,13 +2,14 @@
   "name": "irai-photographz",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "seed": "tsx src/seed/seed.ts",
-    "seed:clear": "tsx src/seed/clear.ts"
+    "seed": "payload run src/seed/seed.ts",
+    "seed:clear": "payload run src/seed/clear.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.13",

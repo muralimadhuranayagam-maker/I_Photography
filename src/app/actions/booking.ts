@@ -42,6 +42,21 @@ function isRateLimited(ip: string): boolean {
   return false;
 }
 
+/** Resend reports most failures in its result instead of throwing, so check both. */
+async function sendEmail(
+  label: string,
+  send: () => Promise<{ error: unknown }>
+): Promise<boolean> {
+  try {
+    const { error } = await send();
+    if (!error) return true;
+    console.error(`[Booking] Resend rejected the ${label}:`, error);
+  } catch (err) {
+    console.error(`[Booking] Could not send the ${label}:`, err);
+  }
+  return false;
+}
+
 export async function submitBookingEnquiry(rawData: unknown): Promise<{
   ok: boolean;
   errorCode?: "validation" | "rateLimit" | "generic";
@@ -78,6 +93,11 @@ export async function submitBookingEnquiry(rawData: unknown): Promise<{
     (dbUrl !== "postgresql://postgres:postgres@localhost:5432/irai_photographz" ||
       process.env.FORCE_LOCAL_DB === "true");
 
+  // The visitor is only thanked when the studio really has the enquiry:
+  // saved in the CMS, emailed to the studio, or both.
+  let saved = false;
+  let emailed = false;
+
   if (hasRealDb) {
     try {
       const payload = await getPayload({ config });
@@ -96,6 +116,7 @@ export async function submitBookingEnquiry(rawData: unknown): Promise<{
           status: "new",
         },
       });
+      saved = true;
       const siteSettings = await payload.findGlobal({
         slug: "site-settings",
       });
@@ -103,7 +124,12 @@ export async function submitBookingEnquiry(rawData: unknown): Promise<{
         notifyEmail = String(siteSettings.bookingNotifyEmail);
       }
     } catch (err) {
-      console.error("[Booking] Failed saving to Payload Enquiries:", err);
+      console.error(
+        saved
+          ? "[Booking] Enquiry saved, but site settings could not be read:"
+          : "[Booking] Failed saving to Payload Enquiries:",
+        err
+      );
     }
   }
 
@@ -112,14 +138,15 @@ export async function submitBookingEnquiry(rawData: unknown): Promise<{
   const emailFrom = process.env.EMAIL_FROM || "onboarding@resend.dev";
 
   if (resendKey) {
-    try {
-      const resend = new Resend(resendKey);
-      const whatsappReplyUrl = `https://wa.me/91${data.phone}?text=${encodeURIComponent(
-        `Hello ${data.name}, thank you for contacting IRAI Photographz regarding your ${data.eventType}.`
-      )}`;
+    const resend = new Resend(resendKey);
+    const from = `IRAI Photographz <${emailFrom}>`;
+    const whatsappReplyUrl = `https://wa.me/91${data.phone}?text=${encodeURIComponent(
+      `Hello ${data.name}, thank you for contacting IRAI Photographz regarding your ${data.eventType}.`
+    )}`;
 
-      await resend.emails.send({
-        from: `IRAI Photographz <${emailFrom}>`,
+    emailed = await sendEmail("studio notification", () =>
+      resend.emails.send({
+        from,
         to: [notifyEmail],
         replyTo: data.email,
         subject: `New ${data.eventType} Inquiry from ${data.name}`,
@@ -135,25 +162,32 @@ export async function submitBookingEnquiry(rawData: unknown): Promise<{
           locale: data.locale,
           whatsappReplyUrl,
         }),
-      });
+      })
+    );
 
-      await resend.emails.send({
-        from: `IRAI Photographz <${emailFrom}>`,
-        to: [data.email],
-        subject:
-          data.locale === "ta"
-            ? "நன்றி — IRAI Photographz உங்கள் விசாரணையைப் பெற்றது"
-            : "Thank you — IRAI Photographz received your inquiry",
-        react: ClientAutoReplyEmail({
-          name: data.name,
-          eventType: data.eventType,
-          locale: data.locale,
-        }),
-      });
-    } catch (err) {
-      // Never fail the visitor response for an email delivery error
-      console.error("[Booking] Resend email error (enquiry saved):", err);
+    // The auto-reply says "we received your inquiry", so only send it when that is true.
+    if (saved || emailed) {
+      await sendEmail("client auto-reply", () =>
+        resend.emails.send({
+          from,
+          to: [data.email],
+          subject:
+            data.locale === "ta"
+              ? "நன்றி — IRAI Photographz உங்கள் விசாரணையைப் பெற்றது"
+              : "Thank you — IRAI Photographz received your inquiry",
+          react: ClientAutoReplyEmail({
+            name: data.name,
+            eventType: data.eventType,
+            locale: data.locale,
+          }),
+        })
+      );
     }
+  }
+
+  if (!saved && !emailed) {
+    console.error("[Booking] Enquiry was neither saved nor emailed.");
+    return { ok: false, errorCode: "generic" };
   }
 
   return { ok: true };

@@ -194,7 +194,7 @@
       "eventType": "Please choose an event type.",
       "message": "Please share a few details about your celebration (at least 10 characters).",
       "rateLimit": "Too many requests. Please wait a minute or reach us on WhatsApp.",
-      "generic": "Unable to submit right now. Please try WhatsApp concierge."
+      "generic": "Sorry, your enquiry didn't go through. Please try again, or send us the same details on WhatsApp."
     },
     "optional": "Optional",
     "formSubtitle": "It takes less than a minute.",
@@ -213,8 +213,6 @@
     "secondaryCta": "WhatsApp concierge"
   },
   "footer": {
-    "finePrint": "Cinema-grade medium format sensors · Dual-location redundant backups · Hand-bound Italian heirloom albums",
-    "breadcrumb": "IRAI Photographz",
     "celebrationsTitle": "Celebrations",
     "celebrations": [
       "Brahmin Muhurtham",
@@ -253,20 +251,17 @@
         "href": "/#contact"
       }
     ],
-    "atelierTitle": "Atelier Desk",
-    "atelierFlagship": "Flagship Atelier",
-    "atelierWhatsApp": "Chat on WhatsApp",
     "guideTitle": "Wedding Guide 2026/27",
-    "guideDesc": "Get our complimentary wedding photography planning journal.",
-    "guidePlaceholder": "Enter your email",
-    "guideButton": "Request",
-    "guideSuccess": "Sent to your inbox.",
+    "guideDesc": "Our free guide to planning your wedding photography. Ask us for it on WhatsApp.",
+    "guideButton": "Ask for the guide",
     "copyright": "Copyright © 2026 IRAI Photography. All rights reserved.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Commission",
-    "archival": "Archival Storage",
-    "location": "Chennai, India",
-    "backToTop": "Back to top ↑"
+    "backToTop": "Back to top",
+    "tagline": "A Chennai studio for weddings and portraits.",
+    "studioTitle": "Our studio",
+    "studioWhatsApp": "Chat on WhatsApp",
+    "guideMessage": "Hello IPhotographz! Please send me the Wedding Guide 2026/27."
   },
   "floatingWhatsApp": {
     "tooltip": "Chat with us",

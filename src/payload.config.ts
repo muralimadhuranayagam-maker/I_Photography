@@ -16,6 +16,7 @@ import { Reviews } from "./collections/Reviews";
 import { InstagramPosts } from "./collections/InstagramPosts";
 import { Enquiries } from "./collections/Enquiries";
 import { SiteSettings } from "./globals/SiteSettings";
+import { globalRefreshesSite, refreshesSite } from "./hooks/refreshSite";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -32,21 +33,34 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     meta: {
-      titleSuffix: "— IRAI Photographz Studio",
+      titleSuffix: "— IPhotographz Studio",
+    },
+    theme: "light", // the panel is styled to match the website, which is light
+    components: {
+      graphics: {
+        Logo: "/components/admin/Brand#LoginBrand",
+        Icon: "/components/admin/Brand#BrandIcon",
+      },
+      beforeNavLinks: ["/components/admin/NavTop#NavTop"],
+      afterNavLinks: ["/components/admin/NavBottom#NavBottom"],
+      views: {
+        dashboard: { Component: "/components/admin/Dashboard#Dashboard" },
+      },
     },
   },
   collections: [
-    Users,
-    Media,
-    Categories,
-    Albums,
-    Photos,
-    Services,
-    Reviews,
-    InstagramPosts,
+    // The admin menu follows this order
     Enquiries,
+    refreshesSite(Albums),
+    refreshesSite(Photos),
+    refreshesSite(Categories),
+    refreshesSite(Media),
+    refreshesSite(Services),
+    refreshesSite(Reviews),
+    refreshesSite(InstagramPosts),
+    Users,
   ],
-  globals: [SiteSettings],
+  globals: [globalRefreshesSite(SiteSettings)],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "dev-secret-change-me",
   typescript: {
@@ -64,6 +78,19 @@ export default buildConfig({
     ],
     defaultLocale: "en",
     fallback: true,
+  },
+  i18n: {
+    translations: {
+      en: {
+        general: {
+          locale: "Editing language",
+          createNew: "Add new",
+          createdAt: "Added on",
+          updatedAt: "Last changed",
+        },
+        upload: { bulkUpload: "Upload many at once" },
+      },
+    },
   },
   sharp,
   plugins: hasCloudinary

@@ -131,12 +131,17 @@ export function BookingSection({
 
   const onSubmit = async (values: FormValues) => {
     setServerError(null);
-    const result = await submitBookingEnquiry({ ...values, locale });
-    if (result.ok) {
-      setSubmitted(true);
-    } else if (result.errorCode === "rateLimit") {
-      setServerError(t("errors.rateLimit"));
-    } else {
+    try {
+      const result = await submitBookingEnquiry({ ...values, locale });
+      if (result.ok) {
+        setSubmitted(true);
+      } else if (result.errorCode === "rateLimit") {
+        setServerError(t("errors.rateLimit"));
+      } else {
+        setServerError(t("errors.generic"));
+      }
+    } catch {
+      // No connection, or the server could not be reached
       setServerError(t("errors.generic"));
     }
   };
@@ -456,9 +461,21 @@ export function BookingSection({
                     </div>
 
                     {serverError && (
-                      <p className="rounded-[12px] bg-red-50 px-4 py-3 text-[13px] text-red-700">
-                        {serverError}
-                      </p>
+                      <div
+                        role="alert"
+                        className="flex flex-col items-start gap-3 rounded-[12px] bg-red-50 p-4 text-[13px] text-red-700"
+                      >
+                        <p>{serverError}</p>
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="bk-wa"
+                        >
+                          <WhatsAppLogo className="h-4 w-4" />
+                          {t("chatWhatsApp")}
+                        </a>
+                      </div>
                     )}
 
                     <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:gap-6">

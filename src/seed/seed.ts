@@ -62,7 +62,7 @@ async function seed() {
   console.log(
     `Downloading & uploading ${VERIFIED_UNSPLASH_POOL.length} Unsplash images to Payload Media...`
   );
-  const mediaIds: Array<string | number> = [];
+  const mediaIds: Array<number> = [];
 
   for (let i = 0; i < VERIFIED_UNSPLASH_POOL.length; i++) {
     const item = VERIFIED_UNSPLASH_POOL[i];
@@ -95,7 +95,7 @@ async function seed() {
   // Categories
   const enCats = getFallbackCategories("en");
   const taCats = getFallbackCategories("ta");
-  const categoryIdMap = new Map<string, string | number>();
+  const categoryIdMap = new Map<string, number>();
 
   for (let i = 0; i < enCats.length; i++) {
     const en = enCats[i];
@@ -124,7 +124,7 @@ async function seed() {
   // Albums
   const enAlbums = getFallbackAlbums("en");
   const taAlbums = getFallbackAlbums("ta");
-  const albumIdMap = new Map<string, string | number>();
+  const albumIdMap = new Map<string, number>();
 
   for (let i = 0; i < enAlbums.length; i++) {
     const en = enAlbums[i];
@@ -168,7 +168,9 @@ async function seed() {
         city: ta.city,
         summary: ta.summary,
         story: buildLexicalStory(ta.storyParagraphs),
+        // keep the row ids: without them the rows are recreated and lose their English text
         gallery: ta.gallery.map((g, gIdx) => ({
+          id: doc.gallery?.[gIdx]?.id,
           image: mediaIds[findPoolIndexByUrl(en.gallery[gIdx]?.image.url || g.image.url)],
           caption: g.caption || "",
         })),
@@ -251,7 +253,10 @@ async function seed() {
         eyebrow: ta.eyebrow,
         title: ta.title,
         description: ta.description,
-        inclusions: ta.inclusions.map((item) => ({ item })),
+        inclusions: ta.inclusions.map((item, idx) => ({
+          id: doc.inclusions?.[idx]?.id,
+          item,
+        })),
       },
     });
   }
@@ -273,6 +278,7 @@ async function seed() {
         venue: en.venue,
         quote: en.quote,
         rating: en.rating,
+        avatar: en.photo ? mediaIds[findPoolIndexByUrl(en.photo)] : undefined,
         order: en.order,
       },
     });
@@ -326,7 +332,7 @@ async function seed() {
   const enSettings = getFallbackSiteSettings("en");
   const taSettings = getFallbackSiteSettings("ta");
 
-  await payload.updateGlobal({
+  const savedSettings = await payload.updateGlobal({
     slug: "site-settings",
     locale: "en",
     data: {
@@ -355,6 +361,7 @@ async function seed() {
     data: {
       ribbonText: taSettings.ribbonText,
       heroSlides: taSettings.heroSlides.map((s, idx) => ({
+        id: savedSettings.heroSlides?.[idx]?.id,
         image: mediaIds[findPoolIndexByUrl(enSettings.heroSlides[idx].image.url)],
         alt: s.image.alt,
         caption: s.caption || "",
@@ -368,7 +375,7 @@ async function seed() {
   process.exit(0);
 }
 
-seed().catch((err) => {
+await seed().catch((err) => {
   console.error("Seed error:", err);
   process.exit(1);
 });

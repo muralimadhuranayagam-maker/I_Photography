@@ -1,28 +1,40 @@
 import type { CollectionConfig } from "payload";
+import { photoSizeNote } from "../lib/photo-guide";
 
 export const Services: CollectionConfig = {
   slug: "services",
+  labels: { singular: "Service", plural: "Services" },
   access: {
     read: () => true,
   },
   admin: {
+    hideAPIURL: true,
     useAsTitle: "title",
-    defaultColumns: ["title", "eyebrow", "order"],
-    group: "Studio Content",
-    description: "Bespoke wedding & photography experience collections.",
+    defaultColumns: ["title", "image", "eyebrow", "order"],
+    group: "Website content",
+    description: "What you offer, shown in the Services section of your homepage.",
   },
   fields: [
     {
-      name: "eyebrow",
-      type: "text",
-      required: true,
-      localized: true,
-    },
-    {
-      name: "title",
-      type: "text",
-      required: true,
-      localized: true,
+      type: "row",
+      fields: [
+        {
+          name: "title",
+          label: "Service name",
+          type: "text",
+          required: true,
+          localized: true,
+          admin: { width: "50%" },
+        },
+        {
+          name: "eyebrow",
+          label: "Small heading above the name",
+          type: "text",
+          required: true,
+          localized: true,
+          admin: { width: "50%" },
+        },
+      ],
     },
     {
       name: "description",
@@ -31,12 +43,29 @@ export const Services: CollectionConfig = {
       localized: true,
     },
     {
+      name: "image",
+      label: "Photo",
+      type: "upload",
+      relationTo: "media",
+      required: true,
+      displayPreview: true,
+      admin: {
+        components: {
+          Cell: "/components/admin/ListCells#PhotoCell",
+          beforeInput: [photoSizeNote("service")],
+        },
+      },
+    },
+    {
       name: "inclusions",
+      label: "What’s included",
+      labels: { singular: "Item", plural: "Items" },
       type: "array",
       required: true,
       fields: [
         {
           name: "item",
+          label: "Included item",
           type: "text",
           required: true,
           localized: true,
@@ -44,23 +73,22 @@ export const Services: CollectionConfig = {
       ],
     },
     {
-      name: "image",
-      type: "upload",
-      relationTo: "media",
-      required: true,
-    },
-    {
-      name: "eventTypeKey",
-      type: "text",
-      admin: {
-        description: "Pre-fills the Contact form Event Type when clicking 'Book this experience'.",
-      },
-    },
-    {
       name: "order",
+      label: "Position",
       type: "number",
       defaultValue: 0,
       required: true,
+      admin: { position: "sidebar", description: "Lower numbers appear first." },
+    },
+    {
+      name: "eventTypeKey",
+      label: "Event type on booking form",
+      type: "text",
+      admin: {
+        position: "sidebar",
+        description:
+          "Chosen automatically when a visitor clicks Enquire. Use one of: Wedding, Pre-wedding, Haldi/Sangeet, Baby shower, Birthday, Bridal portraits, Other.",
+      },
     },
   ],
 };

@@ -38,7 +38,7 @@ async function clearSeedData() {
   process.exit(0);
 }
 
-clearSeedData().catch((err) => {
+await clearSeedData().catch((err) => {
   console.error("Seed clear error:", err);
   process.exit(1);
 });
