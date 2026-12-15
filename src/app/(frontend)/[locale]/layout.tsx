@@ -97,6 +97,16 @@ export async function generateMetadata({
   };
 }
 
+const RELOAD_TO_TOP_SCRIPT = `(function(){try{
+var n=performance.getEntriesByType("navigation")[0];
+if(!n||n.type!=="reload")return;
+var p=location.pathname.replace(/\\/+$/,"");
+if(p!==""&&p!=="/ta"&&p!=="/en")return;
+history.scrollRestoration="manual";
+if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);
+window.scrollTo(0,0);
+}catch(e){}})();`;
+
 export default async function LocaleLayout({
   children,
   params,
@@ -142,6 +152,9 @@ export default async function LocaleLayout({
       className={`${inter.variable} ${cormorant.variable} ${notoTamil.variable} ${poppins.variable} ${jost.variable} antialiased`}
     >
       <body className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
+        {/* Refreshing the homepage always starts at the hero (the browser would otherwise
+            restore the old scroll spot, or jump to a #section left in the address bar). */}
+        <script dangerouslySetInnerHTML={{ __html: RELOAD_TO_TOP_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
