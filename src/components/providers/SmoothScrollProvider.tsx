@@ -69,7 +69,8 @@ export function SmoothScrollProvider({
       if (hash === "#home") {
         e.preventDefault();
         lenis.scrollTo(0);
-        window.history.replaceState(null, "", hash);
+        // no "#home" in the address: a refresh would jump 52px down (below the header)
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
         return;
       }
       const el = document.querySelector(hash);

@@ -52,6 +52,7 @@ export function HeroSection() {
     let rotateTimer: ReturnType<typeof setTimeout> | undefined;
     let dropAnim: Animation | undefined;
     let autoScrollTimer: ReturnType<typeof setTimeout> | undefined;
+    let autoScrollRaf = 0;
     let raf = 0;
     let dropStartedAt = 0; // performance.now() when the drop really began
     let finishAnim: { stop: () => void } | undefined;
@@ -87,17 +88,29 @@ export function HeroSection() {
       const next = sectionRef.current?.nextElementSibling as HTMLElement | null;
       if (!next) return;
       const lenis = getLenis();
-      if (lenis) {
-        lenis.scrollTo(next, {
-          offset: -NAV_HEIGHT,
-          duration: AUTO_SCROLL_DURATION_S,
-          // gentle start and stop (the default easing lurches off at full speed)
-          easing: easeInOutCubic,
-        });
-      } else {
-        const top = next.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT;
-        window.scrollTo({ top, behavior: "smooth" });
-      }
+      // One smooth glide, eased from where the page is now to the top of About. The end point
+      // is re-read from the page layout every frame (it can move on phones as the address bar
+      // shrinks), and every frame sets an absolute position: it never adds to its own earlier
+      // moves, so a browser that applies scroll writes late can't make it run away down the page.
+      const pageTop = (el: HTMLElement) => {
+        let y = 0;
+        for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+        return y;
+      };
+      const from = window.scrollY;
+      const startedAt = performance.now();
+      // tells the reload-to-top guard (in the page layout) that this scroll is intended
+      (window as Window & { __heroGlide?: boolean }).__heroGlide = true;
+      const glide = (now: number) => {
+        if (userInteracted) return; // the visitor took over
+        const t = Math.min(1, (now - startedAt) / (AUTO_SCROLL_DURATION_S * 1000));
+        const to = pageTop(next) - NAV_HEIGHT;
+        const top = from + (to - from) * easeInOutCubic(t);
+        if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+        else window.scrollTo(0, top);
+        if (t < 1) autoScrollRaf = requestAnimationFrame(glide);
+      };
+      autoScrollRaf = requestAnimationFrame(glide);
     };
 
     const showStatic = () => {
@@ -157,6 +170,7 @@ export function HeroSection() {
       clearTimeout(fallbackTimer);
       dropAnim?.cancel();
       clearTimeout(autoScrollTimer);
+      cancelAnimationFrame(autoScrollRaf);
       interactionEvents.forEach((ev) => window.removeEventListener(ev, markInteracted));
       cancelAnimationFrame(raf);
       finishAnim?.stop();
@@ -219,12 +233,14 @@ export function HeroSection() {
       className={cn(
         "font-display",
         "relative w-full overflow-hidden bg-white text-black",
+        // arriving at /#home lands at the very top, not 52px down under the sticky header
+        "scroll-mt-[52px]",
         "flex min-h-[calc(100svh-52px)] flex-col",
         "md:block md:h-[calc(100svh-52px)] md:min-h-[560px]"
       )}
     >
       {/* Headline */}
-      <div className="relative z-[3] px-[22px] pt-[8vh] pb-[4vh] md:absolute md:left-[4.5vw] md:top-[46%] md:-translate-y-1/2 md:p-0">
+      <div className="relative z-[3] px-[22px] pt-[3vh] pb-[5vh] md:absolute md:left-[4.5vw] md:top-[46%] md:-translate-y-1/2 md:p-0">
         <HeroHeadline
           progress={introProgress}
           lead={t("headlineLead")}
@@ -239,6 +255,8 @@ export function HeroSection() {
         aria-hidden="true"
         className={cn(
           "relative z-[2] mx-auto aspect-[808/1200] h-[62svh] overflow-hidden will-change-transform",
+          // phones: hangs from the top edge like on desktop, so it drops in from above the screen
+          "order-first -mt-[14px] md:order-none md:mt-0",
           // bleeds past the top so the parallax never reveals the cropped hand
           "md:absolute md:left-[53.5%] md:-top-[14px] md:mx-0 md:h-[calc(100%+14px)]"
         )}

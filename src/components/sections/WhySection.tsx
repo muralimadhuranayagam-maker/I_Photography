@@ -41,17 +41,17 @@ export function WhySection({ image }: { image: string }) {
         </div>
 
         {/* Right: six numbered reasons */}
-        <ol className="grid gap-x-10 sm:grid-cols-2 lg:col-span-7 lg:self-end">
+        <ol className="grid grid-cols-2 gap-x-5 sm:gap-x-10 lg:col-span-7 lg:self-end">
           {reasons.map((r, idx) => (
             <Reveal key={r.title} delay={0.05 * (idx % 2)}>
-              <li className="border-t border-white/15 py-9">
+              <li className="border-t border-white/15 py-6 sm:py-9">
                 <span className="font-display text-[13px] text-white/40">
                   {String(idx + 1).padStart(2, "0")}
                 </span>
-                <h3 className="mt-4 font-display text-[21px] font-medium leading-snug tracking-tight">
+                <h3 className="mt-3 break-words font-display text-[17px] font-medium leading-snug tracking-tight sm:mt-4 sm:text-[21px]">
                   {r.title}
                 </h3>
-                <p className="mt-3 text-[15px] leading-[1.65] text-white/60">
+                <p className="mt-2 break-words text-[13px] leading-[1.6] text-white/60 sm:mt-3 sm:text-[15px] sm:leading-[1.65]">
                   {r.desc}
                 </p>
               </li>

@@ -10,6 +10,7 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { GlassIconButton } from "@/components/ui/GlassIconButton";
 import { WhatsAppLogo } from "@/components/ui/FloatingWhatsApp";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { getLenis, scrollToSection } from "@/components/providers/SmoothScrollProvider";
 import type { AlbumItem, CategoryItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -116,6 +117,36 @@ export function SiteNav({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  /**
+   * Phone menu: close the sheet first, then glide to the section once it has gone.
+   * Off the homepage (or for Portfolio) the link navigates as usual.
+   */
+  const goFromMenu = (e: React.MouseEvent, href: string) => {
+    setMobileOpen(false);
+    // On other pages (e.g. /portfolio) let the link take the visitor to the homepage section.
+    if (pathname !== "/") return;
+    const id = href.split("#")[1];
+    if (!id) return;
+    const target = id === "home" ? document.body : document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    e.stopPropagation(); // the page-wide hash handler would scroll a second time
+    window.history.replaceState(
+      null,
+      "",
+      id === "home" ? window.location.pathname + window.location.search : `#${id}`
+    );
+    setTimeout(() => {
+      if (id === "home") {
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(0);
+        else window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        scrollToSection(id, 64);
+      }
+    }, 80);
+  };
+
   const switchLocale = (targetLocale: "en" | "ta") => {
     if (targetLocale === locale) return;
     const hash = typeof window !== "undefined" ? window.location.hash : "";
@@ -163,7 +194,7 @@ export function SiteNav({
     <header
       ref={navRef}
       onMouseLeave={() => setMegaOpen(false)}
-      data-tone={megaOpen ? "light" : tone}
+      data-tone={megaOpen || mobileOpen ? "light" : tone}
       className="nav-veil sticky top-0 z-50 w-full"
     >
       <div className="container-apple flex h-[52px] items-center justify-between gap-3">
@@ -449,7 +480,9 @@ export function SiteNav({
                 >
                   <Link
                     href={item.id === "portfolio" ? "/portfolio" : item.href}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) =>
+                      item.id === "portfolio" ? setMobileOpen(false) : goFromMenu(e, item.href)
+                    }
                     className="block py-1 font-display text-[28px] font-medium leading-tight tracking-tight text-[var(--ink)] hover:opacity-60"
                   >
                     {item.label}
@@ -466,7 +499,7 @@ export function SiteNav({
                   className="flex-1"
                   asChild
                 >
-                  <Link href="/#booking" onClick={() => setMobileOpen(false)}>
+                  <Link href="/#booking" onClick={(e) => goFromMenu(e, "/#booking")}>
                     {t("bookCta")}
                   </Link>
                 </GlassButton>

@@ -97,6 +97,10 @@ export async function generateMetadata({
   };
 }
 
+// Reloading the homepage always starts at the landing screen. Safari (iPhone) can restore the
+// old scroll position late, after load, and the page's smooth scrolling turns that into a slide
+// down the page; so we jump to the top instantly now, again when the page has loaded, and for a
+// short while after, until the visitor touches or scrolls themselves.
 const RELOAD_TO_TOP_SCRIPT = `(function(){try{
 var n=performance.getEntriesByType("navigation")[0];
 if(!n||n.type!=="reload")return;
@@ -104,7 +108,13 @@ var p=location.pathname.replace(/\\/+$/,"");
 if(p!==""&&p!=="/ta"&&p!=="/en")return;
 history.scrollRestoration="manual";
 if(location.hash)history.replaceState(history.state,"",location.pathname+location.search);
-window.scrollTo(0,0);
+var done=false,top=function(){if(window.__heroGlide)done=true;if(!done&&window.scrollY!==0)window.scrollTo({top:0,left:0,behavior:"instant"});};
+var stop=function(){done=true;};
+["touchstart","wheel","keydown","mousedown"].forEach(function(e){addEventListener(e,stop,{passive:true,once:true});});
+top();
+document.addEventListener("DOMContentLoaded",top);
+addEventListener("pageshow",top);
+addEventListener("load",function(){top();var t0=Date.now();(function loop(){top();if(!done&&Date.now()-t0<1500)requestAnimationFrame(loop);})();});
 }catch(e){}})();`;
 
 export default async function LocaleLayout({

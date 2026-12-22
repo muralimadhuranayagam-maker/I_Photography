@@ -150,7 +150,7 @@ export function ReviewPolaroids({
           <p className="mono-label !flex justify-center !text-white/60 before:!bg-white/35">{label}</p>
 
           {/* Small polaroid row (phones / tablets) */}
-          <div className="-mx-5 mt-10 flex gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden">
+          <div className="mx-[calc(-1*max(22px,4.5vw))] mt-10 flex gap-3.5 overflow-x-auto px-[max(22px,4.5vw)] pt-2 pb-3 [mask-image:linear-gradient(to_right,transparent,#000_22px,#000_calc(100%-40px),transparent)] [scrollbar-width:none] sm:gap-4 lg:hidden [&::-webkit-scrollbar]:hidden">
             {shown.map((r, i) => (
               <button
                 key={r.id}
@@ -159,7 +159,7 @@ export function ReviewPolaroids({
                 aria-label={r.coupleNames}
                 aria-pressed={i === active}
                 className={cn(
-                  "w-[112px] shrink-0 cursor-pointer transition-all duration-300",
+                  "w-[96px] shrink-0 cursor-pointer transition-all duration-300 sm:w-[112px]",
                   i === active ? "opacity-100" : "opacity-45"
                 )}
                 style={{ rotate: i === active ? "0deg" : `${SLOTS[i].rotate / 2}deg` }}

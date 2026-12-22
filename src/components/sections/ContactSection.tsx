@@ -117,6 +117,14 @@ export function ContactSection({ settings }: { settings: SiteSettingsData }) {
                 referrerPolicy="no-referrer-when-downgrade"
                 className="map-iframe"
               />
+              {/* Phones: the map is a preview; tapping opens Google Maps, and page scrolling never gets stuck on it */}
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={t("directions")}
+                className="absolute inset-0 z-[3] sm:hidden"
+              />
               <span className="map-chip" aria-hidden="true">
                 <span className="map-chip-dot" />
                 {t("studio")}

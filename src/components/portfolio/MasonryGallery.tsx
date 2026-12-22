@@ -112,7 +112,7 @@ export function MasonryGallery({
 
   return (
     <>
-      <div className="columns-1 sm:columns-2 lg:columns-3 gap-4">
+      <div className="columns-2 gap-3 lg:columns-3 sm:gap-4">
         <AnimatePresence mode="popLayout">
           {photos.map((photo) => {
             const isSaved = favorites.includes(photo.id);
@@ -131,7 +131,7 @@ export function MasonryGallery({
                   src={photo.image.url}
                   alt={photo.image.alt || photo.title}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  sizes="(max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.04]"
                 />
                 <SliceReveal />
@@ -145,7 +145,7 @@ export function MasonryGallery({
                 />
 
                 {/* Top-right floating glass action buttons */}
-                <div className="absolute right-3 top-3 z-10 flex items-center gap-2">
+                <div className="absolute right-3 top-3 z-10 flex origin-top-right items-center gap-2 max-sm:right-2 max-sm:top-2 max-sm:scale-[0.82]">
                   <GlassIconButton
                     variant="glass"
                     size="sm"
@@ -177,20 +177,20 @@ export function MasonryGallery({
                 {/* Bottom Title & Location */}
                 <div
                   className={cn(
-                    "absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-5 transition-opacity duration-300",
+                    "absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-3 p-3 transition-opacity duration-300 sm:p-5",
                     "opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                   )}
                 >
                   <div className="min-w-0">
-                    <h3 className="truncate text-[18px] sm:text-[20px] font-semibold leading-snug text-white">
+                    <h3 className="truncate text-[14px] sm:text-[20px] font-semibold leading-snug text-white">
                       {photo.title}
                     </h3>
-                    <p className="truncate text-[13px] font-medium text-white/75">
+                    <p className="truncate text-[11px] sm:text-[13px] font-medium text-white/75">
                       {photo.location}
                     </p>
                   </div>
                   {hasAlbumLink && (
-                    <span className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-[12px] font-medium text-white backdrop-blur-md">
+                    <span className="hidden shrink-0 rounded-full bg-white/20 px-3 py-1 text-[12px] font-medium text-white backdrop-blur-md sm:inline">
                       {t("openAlbum")}
                     </span>
                   )}
@@ -206,7 +206,7 @@ export function MasonryGallery({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.96 }}
                 transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}
-                className="mb-4 break-inside-avoid"
+                className="mb-3 break-inside-avoid sm:mb-4"
               >
                 {hasAlbumLink ? (
                   <Link

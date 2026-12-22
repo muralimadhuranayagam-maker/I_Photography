@@ -39,29 +39,31 @@ export function AboutBeginnings() {
       <div className="mt-12 grid grid-cols-1 gap-16 md:mt-16 min-[73.75rem]:grid-cols-2 min-[73.75rem]:gap-12">
         {PEOPLE.map(({ key, photo, logo }, i) => (
           <Reveal key={key} delay={i * 0.08}>
-            <article className="group flex flex-col gap-12 sm:flex-row sm:items-start sm:gap-[58px]">
+            <article className="group grid grid-cols-[124px_1fr] items-start gap-x-7 gap-y-7 sm:flex sm:flex-row sm:items-start sm:gap-[58px]">
               <FramedPortrait
                 src={photo}
                 alt={t(`${key}.photoAlt`)}
-                sizes="(min-width: 640px) 260px, 80vw"
-                className="mr-10 shrink-0 sm:mr-0 sm:w-[250px] min-[73.75rem]:w-[208px]"
-                cardClassName="-bottom-8 -right-8 w-[44%] border-[5px]"
+                sizes="(min-width: 640px) 260px, 130px"
+                frameClassName="frame-offset-responsive"
+                className="mr-[10px] shrink-0 sm:mr-0 sm:w-[250px] min-[73.75rem]:w-[208px]"
+                cardClassName="-bottom-4 -right-4 w-[44%] border-[3px] sm:-bottom-8 sm:-right-8 sm:border-[5px]"
                 card={
                   <Image
                     src={logo}
                     alt={t(`${key}.studio`)}
                     fill
-                    sizes="(min-width: 640px) 120px, 36vw"
+                    sizes="(min-width: 640px) 120px, 60px"
                     className="object-cover grayscale transition-[filter] duration-500 group-hover:grayscale-0"
                   />
                 }
               />
-              <div className="min-w-0 sm:max-w-md">
-                <div className="border-b border-[#e2e2e2] pb-5">
+              {/* Phones: name sits beside the small photo, the story runs full width below */}
+              <div className="contents sm:block sm:min-w-0 sm:max-w-md">
+                <div className="self-center border-b border-[#e2e2e2] pb-5 sm:self-auto">
                   <p className="person-name">{t(`${key}.name`)}</p>
                   <p className="person-role">{t(`${key}.studio`)}</p>
                 </div>
-                <div className="person-story mt-5">
+                <div className="person-story col-span-2 sm:col-span-1 sm:mt-5">
                   <p>{t.rich(`${key}.text1`, { b: bold })}</p>
                   <p>{t.rich(`${key}.text2`, { b: bold })}</p>
                 </div>

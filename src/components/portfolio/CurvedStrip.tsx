@@ -11,7 +11,8 @@ import { cn } from "@/lib/utils";
  * - Drifts slowly on its own; page scrolling and dragging push it along.
  * - While it moves fast, the photo edges split into red / blue (RGB shift).
  * - "Change curve" cycles: curved inwards → curved outwards → flat.
- * Phones, reduced-motion users and browsers without WebGL get a plain swipe strip.
+ * Phones get the same curved strip with smaller photos. Reduced-motion users and browsers
+ * without WebGL get a flat row that can be swiped.
  */
 
 const BENDS = [1, -0.75, 0] as const; // inwards, outwards, flat
@@ -134,13 +135,101 @@ export function CurvedStrip({
 
   // Decide once on the client which version to show.
   useEffect(() => {
-    const small = window.matchMedia("(max-width: 767px)").matches;
+    // Phones get the curved strip too (sized down in layout()); only reduced motion and
+    // browsers without WebGL fall back to the flat row.
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- needs the browser to decide
-    setMode(small || reduce || !supportsWebGL() ? "flat" : "webgl");
+    setMode(reduce || !supportsWebGL() ? "flat" : "webgl");
   }, []);
 
   const urls = photos.map((p) => p.image.url).join("|");
+
+  // Flat strip (phones): glides on its own and, like the desktop strip, is pushed sideways
+  // while the page scrolls (down → forwards, up → back). It only pauses while the visitor
+  // swipes the photos sideways themselves; a vertical page scroll that starts on the photos
+  // must not stop it. Loops seamlessly (the photos are listed twice).
+  const flatRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mode !== "flat") return;
+    const el = flatRef.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let last = 0;
+    let pos = el.scrollLeft;
+    let velocity = 0; // extra px/s from page scrolling
+    let pausedUntil = 0;
+    let swiping = false; // finger is moving the strip sideways
+    let touch: { x: number; y: number; decided: boolean } | null = null;
+
+    let lastY = window.scrollY;
+    const onPageScroll = () => {
+      const y = window.scrollY;
+      velocity += (y - lastY) * 3;
+      velocity = Math.max(-2400, Math.min(2400, velocity));
+      lastY = y;
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      touch = { x: t.clientX, y: t.clientY, decided: false };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touch || touch.decided) return;
+      const t = e.touches[0];
+      const dx = Math.abs(t.clientX - touch.x);
+      const dy = Math.abs(t.clientY - touch.y);
+      if (dx < 8 && dy < 8) return;
+      touch.decided = true;
+      if (dx > dy) {
+        swiping = true;
+        velocity = 0;
+      }
+    };
+    const onTouchEnd = () => {
+      if (swiping) {
+        pausedUntil = performance.now() + 1800; // let the swipe's own momentum settle
+      }
+      swiping = false;
+      touch = null;
+    };
+    // mouse drag / trackpad on the strip (larger touch screens, testing)
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) pausedUntil = performance.now() + 1800;
+    };
+
+    const step = (t: number) => {
+      const dt = last ? Math.min(t - last, 64) / 1000 : 0.016;
+      last = t;
+      const half = el.scrollWidth / 2;
+      if (swiping || t < pausedUntil) {
+        pos = el.scrollLeft; // follow the visitor's own swipe
+        velocity = 0;
+      } else if (half > 0) {
+        pos += (AUTO_SPEED * 0.7 + velocity) * dt;
+        if (pos >= half) pos -= half;
+        if (pos < 0) pos += half;
+        el.scrollLeft = pos;
+      }
+      velocity *= Math.pow(0.04, dt); // ease the scroll push back to the base glide
+      raf = requestAnimationFrame(step);
+    };
+
+    window.addEventListener("scroll", onPageScroll, { passive: true });
+    el.addEventListener("touchstart", onTouchStart, { passive: true });
+    el.addEventListener("touchmove", onTouchMove, { passive: true });
+    el.addEventListener("touchend", onTouchEnd);
+    el.addEventListener("touchcancel", onTouchEnd);
+    el.addEventListener("wheel", onWheel, { passive: true });
+    raf = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onPageScroll);
+      el.removeEventListener("touchstart", onTouchStart);
+      el.removeEventListener("touchmove", onTouchMove);
+      el.removeEventListener("touchend", onTouchEnd);
+      el.removeEventListener("touchcancel", onTouchEnd);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [mode, urls]);
 
   useEffect(() => {
     if (mode !== "webgl") return;
@@ -262,7 +351,12 @@ export function CurvedStrip({
       const edgeGrow = fill ? dist / (dist - depth) : 1;
       cardH = Math.round((H * cardScale) / edgeGrow);
       cardW = Math.round(cardH * 0.75);
-      gap = Math.max(14, Math.round(cardW * 0.07));
+      // Phones: the strip is tall but narrow; keep 2–3 photos in view instead of one huge one.
+      if (W < 768 && cardW > W * 0.42) {
+        cardW = Math.round(W * 0.42);
+        cardH = Math.round(cardW / 0.75);
+      }
+      gap = Math.max(W < 768 ? 10 : 14, Math.round(cardW * 0.07));
       cards.forEach((c) => {
         c.mesh.scale.set(cardW, cardH, 1);
         updateCover(c);
@@ -417,23 +511,27 @@ export function CurvedStrip({
   if (mode === "flat") {
     return (
       <div
+        ref={flatRef}
         className={cn(
-          "flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:px-8 [&::-webkit-scrollbar]:hidden",
+          "flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
           fill && "h-full items-center"
         )}
       >
-        {photos.map((p, i) => (
+        {/* Listed twice so the glide can loop without a jump */}
+        {[...photos, ...photos].map((p, i) => (
           <button
-            key={p.id}
+            key={`${p.id}-${i}`}
             type="button"
-            onClick={() => onOpen(i)}
+            onClick={() => onOpen(i % photos.length)}
+            tabIndex={i >= photos.length ? -1 : undefined}
+            aria-hidden={i >= photos.length || undefined}
             className={cn(
-              "relative aspect-[3/4] shrink-0 cursor-pointer snap-center overflow-hidden bg-[#ececec]",
-              fill ? "h-[86%] w-auto" : "w-[62vw] max-w-[300px]"
+              "relative aspect-[4/5] shrink-0 cursor-pointer overflow-hidden bg-[#ececec]",
+              fill ? "w-[40vw] max-w-[260px]" : "w-[42vw] max-w-[240px]"
             )}
             aria-label={p.title || p.image.alt}
           >
-            <Image src={p.image.url} alt={p.image.alt} fill sizes="62vw" className="object-cover" />
+            <Image src={p.image.url} alt={p.image.alt} fill sizes="45vw" className="object-cover" />
           </button>
         ))}
       </div>

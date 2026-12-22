@@ -196,7 +196,7 @@ export function AboutCinema({
   return (
     <div className="bg-[#0b0b0b] text-white">
       {/* Pinned photo + splitting word */}
-      <div ref={pinRef} className={reduce ? "relative" : "relative h-[420svh]"}>
+      <div ref={pinRef} className={reduce ? "relative" : "relative h-[240svh] md:h-[420svh]"}>
         <div
           ref={stageRef}
           className="sticky top-0 h-[100svh] overflow-hidden"

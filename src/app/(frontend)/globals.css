@@ -54,6 +54,29 @@ html[lang="ta"] {
   padding-inline: max(22px, 4.5vw);
 }
 
+/* Phones only: turn a grid into a sideways swipe row that bleeds to the screen edges */
+@media (max-width: 39.999rem) {
+  .swipe-row {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(22px, 4.5vw);
+    margin-inline: calc(-1 * max(22px, 4.5vw));
+    padding-inline: max(22px, 4.5vw);
+    padding-bottom: 4px;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .swipe-row::-webkit-scrollbar {
+    display: none;
+  }
+  .swipe-row > .swipe-card {
+    flex: 0 0 80%;
+    scroll-snap-align: start;
+  }
+}
+
 .section-pad {
   padding-block: 72px;
 }
@@ -485,8 +508,23 @@ html[lang="ta"] {
     border: 1px solid #0a0a0a;
     pointer-events: none;
   }
-  .frame-offset-sm {
+  .frame-offset-sm,
+  .frame-offset-responsive {
     position: relative;
+  }
+  /* 10px offset on phones, the full 18px from 640px up */
+  .frame-offset-responsive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate(10px, 10px);
+    border: 1px solid #0a0a0a;
+    pointer-events: none;
+  }
+  @media (min-width: 40rem) {
+    .frame-offset-responsive::before {
+      transform: translate(18px, 18px);
+    }
   }
   .frame-offset-sm::before {
     content: "";
@@ -1055,6 +1093,12 @@ html[lang="ta"] .mega-story-title {
 .wa-fab:hover {
   transform: scale(1.08);
 }
+/* Phones: a touch smaller so it covers less of the page */
+@media (max-width: 39.999rem) {
+  .wa-fab { width: 52px; height: 52px; border-radius: 12px; }
+  .wa-fab .wa-fab-logo { width: 37px; height: 37px; }
+  .wa-fab .wa-ring { border-radius: 12px; }
+}
 .wa-fab-tile {
   position: absolute;
   inset: 0;
@@ -1409,6 +1453,17 @@ html[lang="ta"] .bk-label { letter-spacing: 0.02em; font-size: 12px; }
   color: #111111;
 }
 .bk-input::placeholder { color: #a3a3a3; }
+/* Phones: a slimmer card frame so the paired fields (type/date, city/budget) have room */
+@media (max-width: 39.999rem) {
+  .bk-card { padding: 20px 18px; border-radius: 24px; }
+  .bk-input { padding: 0 12px; }
+  .sm-trigger, .dp-trigger { font-size: 14px; }
+  /* a wrapping label pushes its box down, so partner boxes still line up */
+  .bk-pair { display: flex; flex-direction: column; }
+  .bk-pair > .bk-label { flex: 1; }
+  /* Tamil labels are longer: keep every field full width */
+  html[lang="ta"] .bk-pair { grid-column: span 2 / span 2; }
+}
 .bk-input:hover, .bk-input-group:hover { background: #efefec; }
 .bk-input:focus,
 .bk-input-group:focus-within {

@@ -54,7 +54,7 @@ export function AboutSection({
       <div className="mono-section pb-11 md:pb-[68px]">
       {/* The people who inspired the studio come first, then the owner */}
       <AboutBeginnings />
-      <div className="container-apple mt-24 grid grid-cols-1 items-center gap-16 md:mt-32 lg:grid-cols-12 lg:items-start lg:gap-20">
+      <div className="container-apple mt-16 grid grid-cols-1 items-center gap-12 md:mt-32 md:gap-16 lg:grid-cols-12 lg:items-start lg:gap-20">
         {/* Photos: the owner's portrait with an offset outline + the brand card
             (or a small photo, once one is uploaded in Site settings) */}
         <Reveal className="relative lg:sticky lg:top-28 lg:col-span-5">
@@ -62,7 +62,7 @@ export function AboutSection({
             src={images.aboutPortrait}
             alt={t("imageAlt")}
             sizes="(min-width: 1024px) 38vw, 90vw"
-            className="mr-10 mb-[18px]"
+            className="mr-10 mb-[18px] max-sm:w-[78%]"
             cardClassName="-bottom-8 -right-8 w-[42%] border-[5px] sm:-bottom-10 sm:-right-10 sm:border-[6px]"
             card={
               images.aboutDetail ? (

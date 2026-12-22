@@ -37,16 +37,17 @@ export function ServicesSection({
           />
         </Reveal>
 
-        <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Phones: a sideways swipe row (next card peeks in); 2 and 3 columns from 640px */}
+        <div className="swipe-row grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
           {services.map((srv, idx) => (
-            <Reveal key={srv.id} delay={0.06 * (idx % 3)}>
+            <Reveal key={srv.id} delay={0.06 * (idx % 3)} className="swipe-card">
               <article className="group flex h-full min-w-0 flex-col">
-                <div className="relative isolate aspect-[4/5] overflow-hidden rounded-[18px] bg-[#e9e9e9]">
+                <div className="relative isolate aspect-[4/3] overflow-hidden rounded-[18px] bg-[#e9e9e9] sm:aspect-[4/5]">
                   <Image
                     src={srv.image.url}
                     alt={srv.image.alt || srv.title}
                     fill
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw"
                     className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
                   />
                 </div>
@@ -93,8 +94,8 @@ export function ServicesSection({
           ))}
 
           {/* Custom / destination tile */}
-          <Reveal delay={0.06 * (services.length % 3)}>
-            <div className="flex h-full min-h-[420px] flex-col justify-between rounded-[18px] bg-[#0a0a0a] p-8 text-white sm:p-10">
+          <Reveal delay={0.06 * (services.length % 3)} className="swipe-card">
+            <div className="flex h-full min-h-[320px] flex-col justify-between rounded-[18px] bg-[#0a0a0a] p-8 text-white sm:min-h-[420px] sm:p-10">
               <span className="font-display text-[13px] text-white/50">
                 {String(services.length + 1).padStart(2, "0")}
               </span>

@@ -42,6 +42,7 @@ function Field({
   optional,
   error,
   wide,
+  pair,
   children,
 }: {
   id: string;
@@ -49,10 +50,12 @@ function Field({
   optional?: string;
   error?: string;
   wide?: boolean;
+  /** Short field that stays half width even on phones, beside its partner. */
+  pair?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
+    <div className={wide ? "min-w-0 col-span-2" : pair ? "bk-pair min-w-0" : "min-w-0 col-span-2 sm:col-span-1"}>
       <label htmlFor={id} className="bk-label">
         <span>{cleanLabel(label)}</span>
         {optional && <span className="bk-optional">{optional}</span>}
@@ -305,7 +308,7 @@ export function BookingSection({
                       {...register("website")}
                     />
 
-                    <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                    <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-4">
                       <Field
                         id="booking-name"
                         label={t("fullName")}
@@ -363,6 +366,7 @@ export function BookingSection({
                       </Field>
 
                       <Field
+                        pair
                         id="booking-eventType"
                         label={t("eventType")}
                         error={errors.eventType?.message}
@@ -387,6 +391,7 @@ export function BookingSection({
                       </Field>
 
                       <Field
+                        pair
                         id="booking-date"
                         label={t("eventDate")}
                         optional={t("optional")}
