@@ -12,6 +12,7 @@ import { MonoHeading } from "@/components/ui/MonoHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import { AboutBeginnings } from "@/components/sections/AboutBeginnings";
 import { AboutCinema } from "@/components/sections/AboutCinema";
+import { AboutTeam } from "@/components/sections/AboutTeam";
 import type { PhotoItem, SiteSettingsData } from "@/lib/types";
 
 /** Photos come from Site Settings → Homepage section photos (placeholders until uploaded). */
@@ -53,10 +54,10 @@ export function AboutSection({
       <div className="mono-section pb-11 md:pb-[68px]">
       {/* The people who inspired the studio come first, then the owner */}
       <AboutBeginnings />
-      <div className="container-apple mt-24 grid grid-cols-1 items-center gap-16 md:mt-32 lg:grid-cols-12 lg:gap-20">
+      <div className="container-apple mt-24 grid grid-cols-1 items-center gap-16 md:mt-32 lg:grid-cols-12 lg:items-start lg:gap-20">
         {/* Photos: the owner's portrait with an offset outline + the brand card
             (or a small photo, once one is uploaded in Site settings) */}
-        <Reveal className="relative lg:col-span-5">
+        <Reveal className="relative lg:sticky lg:top-28 lg:col-span-5">
           <FramedPortrait
             src={images.aboutPortrait}
             alt={t("imageAlt")}
@@ -127,7 +128,14 @@ export function AboutSection({
                 </div>
               ))}
             </dl>
-            <a href="#services" className="link-arrow mt-10">
+          </Reveal>
+
+          <Reveal delay={0.1}>
+            <AboutTeam />
+          </Reveal>
+
+          <Reveal>
+            <a href="#services" className="link-arrow mt-12">
               {t("cta")}
               <ArrowRight className="h-4 w-4" />
             </a>

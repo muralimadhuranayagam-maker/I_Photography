@@ -9,6 +9,7 @@ export function FramedPortrait({
   card,
   className,
   cardClassName,
+  frameClassName = "frame-offset",
 }: {
   src: string;
   alt: string;
@@ -17,10 +18,12 @@ export function FramedPortrait({
   card: React.ReactNode;
   className?: string;
   cardClassName?: string;
+  /** frame-offset, or frame-offset-sm for a small portrait. */
+  frameClassName?: string;
 }) {
   return (
     <div className={cn("relative", className)}>
-      <div className="frame-offset">
+      <div className={frameClassName}>
         <div className="relative aspect-[4/5] overflow-hidden bg-[#f2f2f2]">
           <Image src={src} alt={alt} fill sizes={sizes} className="object-cover grayscale" />
         </div>

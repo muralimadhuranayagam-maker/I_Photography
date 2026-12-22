@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { SiteNav } from "@/components/sections/SiteNav";
 import { HeroSection } from "@/components/sections/HeroSection";
@@ -13,6 +13,7 @@ import { BookingSection } from "@/components/sections/BookingSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { Footer } from "@/components/sections/Footer";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
+import { ABOUT_STRIP_PHOTOS } from "@/lib/about-strip";
 import type {
   AlbumItem,
   CategoryItem,
@@ -62,8 +63,6 @@ export function HomePageClient({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const featuredAlbums = albums.filter((a) => a.featured);
-  // First portfolio photos, shown on the curved strip inside About.
-  const stripPhotos = useMemo(() => photos.slice(0, 14), [photos]);
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -85,7 +84,7 @@ export function HomePageClient({
             6 Client experience · 7 Booking & enquiry · 8 Contact */}
         <HeroSection />
 
-        <AboutSection images={settings.sectionImages} stripPhotos={stripPhotos} />
+        <AboutSection images={settings.sectionImages} stripPhotos={ABOUT_STRIP_PHOTOS} />
 
         <ServicesSection
           services={services}

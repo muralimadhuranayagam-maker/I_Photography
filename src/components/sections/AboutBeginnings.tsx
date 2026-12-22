@@ -59,7 +59,7 @@ export function AboutBeginnings() {
               <div className="min-w-0 sm:max-w-md">
                 <div className="border-b border-[#e2e2e2] pb-5">
                   <p className="person-name">{t(`${key}.name`)}</p>
-                  <p className="person-role is-brand">{t(`${key}.studio`)}</p>
+                  <p className="person-role">{t(`${key}.studio`)}</p>
                 </div>
                 <div className="person-story mt-5">
                   <p>{t.rich(`${key}.text1`, { b: bold })}</p>

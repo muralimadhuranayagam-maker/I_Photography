@@ -93,6 +93,17 @@
         "text1": "We also extend our sincere gratitude to <b>Muthuraj</b> of <b>Studio Green Photography</b> for his invaluable support and encouragement from day one.",
         "text2": "We remain grateful to those who helped shape our beginnings."
       }
+    },
+    "team": {
+      "label": "The team",
+      "sachin": {
+        "name": "Sachin",
+        "role": "Editor & Candid Videographer",
+        "photoAlt": "Sachin, editor and candid videographer at IPhotographz",
+        "text1": "A friendship that began in childhood, grew through creative experiments during our college days, and eventually became a shared profession.",
+        "text2": "Today, <b>Sachin</b> brings his creative vision to <b>IPhotographz</b> as our Editor & Candid Videographer.",
+        "text3": "From childhood memories to creating timeless stories together."
+      }
     }
   },
   "portfolio": {
