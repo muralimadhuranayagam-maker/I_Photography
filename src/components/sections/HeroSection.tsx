@@ -13,7 +13,7 @@ const PLAYBACK_RATE = 1.3; // 1 = original speed; 1.3 turns the 4.8s clip into ~
 const DROP_MS = 1400; // how long the gimbal takes to fall in from the top
 const DROP_EASE = "cubic-bezier(.22,.61,.36,1)"; // gentle ease-out (no overshoot below the final spot)
 const ROTATE_AFTER_MS = 1000; // start rotating this long into the fall → one fluid motion
-const LOAD_TIMEOUT_MS = 4000; // video not ready by then → show the final pose instead
+const LOAD_TIMEOUT_MS = 6000; // video not ready by then → drop in the final pose instead
 const AUTO_SCROLL_AFTER_MS = 2000; // after the rotation ends, glide to the next section…
 const AUTO_SCROLL_DURATION_S = 1.6; // …over this long (skipped if the visitor already scrolled/interacted)
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -53,6 +53,7 @@ export function HeroSection() {
     let dropAnim: Animation | undefined;
     let autoScrollTimer: ReturnType<typeof setTimeout> | undefined;
     let autoScrollRaf = 0;
+    let rotating = false; // the real rotation playback has begun
     let raf = 0;
     let dropStartedAt = 0; // performance.now() when the drop really began
     let finishAnim: { stop: () => void } | undefined;
@@ -62,7 +63,7 @@ export function HeroSection() {
       const rotateS = ROTATE_AFTER_MS / 1000;
       const clipS = (video.duration || 4.8) / PLAYBACK_RATE;
       let t = (performance.now() - dropStartedAt) / 1000;
-      if (video.currentTime > 0) t = Math.max(rotateS + video.currentTime / PLAYBACK_RATE, Math.min(t, rotateS));
+      if (rotating && video.currentTime > 0) t = Math.max(rotateS + video.currentTime / PLAYBACK_RATE, Math.min(t, rotateS));
       else t = Math.min(t, rotateS + 0.05); // waiting for the clip to start: hold at the hand-off
       introProgress.set(Math.min(0.999, t / (rotateS + clipS)));
       raf = requestAnimationFrame(tick);
@@ -113,8 +114,22 @@ export function HeroSection() {
       autoScrollRaf = requestAnimationFrame(glide);
     };
 
+    // Fallback (video blocked, e.g. iPhone Low Power Mode, or too slow): the final pose still
+    // falls in from the top, so the opening never just "appears".
+    let gaveUp = false;
     const showStatic = () => {
+      if (gaveUp) return;
+      gaveUp = true;
       setPhase("static");
+      const dropEl = dropRef.current;
+      if (!started && dropEl && typeof dropEl.animate === "function") {
+        started = true;
+        dropAnim = dropEl.animate([{ translate: "0 -105%" }, { translate: "0 0" }], {
+          duration: DROP_MS,
+          easing: DROP_EASE,
+          fill: "forwards",
+        });
+      }
       finishIntro(1.6);
     };
 
@@ -124,6 +139,7 @@ export function HeroSection() {
 
       const startRotationSoon = () => {
         rotateTimer = setTimeout(() => {
+          rotating = true;
           video.muted = true;
           video.playbackRate = PLAYBACK_RATE;
           video.play().catch(showStatic); // e.g. iOS low-power mode blocks autoplay
@@ -159,7 +175,26 @@ export function HeroSection() {
 
     video.addEventListener("ended", onEnded);
     if (video.readyState >= 3) start();
-    else video.addEventListener("canplay", start, { once: true });
+    else {
+      video.addEventListener("canplay", start, { once: true });
+      // iPhones don't download a video until it is told to play, so "canplay" would never come.
+      // Start it while it's still hidden above the screen, then park it on the first frame.
+      video.muted = true;
+      const prime = video.play();
+      if (prime) {
+        prime.then(
+          () => {
+            if (rotating) return;
+            video.pause();
+            video.currentTime = 0;
+          },
+          (err: DOMException) => {
+            // NotAllowedError: the phone blocks autoplay (Low Power Mode) → fall back now
+            if (err?.name === "NotAllowedError" && !rotating) showStatic();
+          }
+        );
+      }
+    }
 
     const fallbackTimer = setTimeout(() => {
       if (!started) showStatic();
@@ -289,6 +324,7 @@ export function HeroSection() {
             src="/hero/gimbal-end.webp"
             alt=""
             fill
+            loading="eager" // small; must be ready if the fallback drop runs
             sizes="(min-width: 768px) 45vw, 70vw"
             className={cn(
               "object-contain object-top mix-blend-multiply",
