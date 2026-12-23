@@ -84,7 +84,11 @@ export function HomePageClient({
             6 Client experience · 7 Booking & enquiry · 8 Contact */}
         <HeroSection />
 
-        <AboutSection images={settings.sectionImages} stripPhotos={ABOUT_STRIP_PHOTOS} />
+        <AboutSection
+          images={settings.sectionImages}
+          stripPhotos={ABOUT_STRIP_PHOTOS}
+          stripCurve={settings.stripCurve}
+        />
 
         <ServicesSection
           services={services}

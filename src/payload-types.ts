@@ -103,9 +103,11 @@ export interface Config {
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ta') | ('en' | 'ta')[];
   globals: {
     'site-settings': SiteSetting;
+    'scroll-design': ScrollDesign;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'scroll-design': ScrollDesignSelect<false> | ScrollDesignSelect<true>;
   };
   locale: 'en' | 'ta';
   widgets: {
@@ -916,6 +918,18 @@ export interface SiteSetting {
   createdAt?: string | null;
 }
 /**
+ * How the moving photo strip in the About section looks on your website.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scroll-design".
+ */
+export interface ScrollDesign {
+  id: number;
+  curve: 'inwards' | 'outwards' | 'flat';
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
@@ -957,6 +971,16 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         praisePercent?: T;
       };
   instagramHandle?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scroll-design_select".
+ */
+export interface ScrollDesignSelect<T extends boolean = true> {
+  curve?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

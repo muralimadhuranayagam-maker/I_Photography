@@ -15,6 +15,7 @@ import { Services } from "./collections/Services";
 import { Reviews } from "./collections/Reviews";
 import { InstagramPosts } from "./collections/InstagramPosts";
 import { Enquiries } from "./collections/Enquiries";
+import { ScrollDesign } from "./globals/ScrollDesign";
 import { SiteSettings } from "./globals/SiteSettings";
 import { globalRefreshesSite, refreshesSite } from "./hooks/refreshSite";
 
@@ -60,7 +61,7 @@ export default buildConfig({
     refreshesSite(InstagramPosts),
     Users,
   ],
-  globals: [globalRefreshesSite(SiteSettings)],
+  globals: [globalRefreshesSite(SiteSettings), globalRefreshesSite(ScrollDesign)],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || "dev-secret-change-me",
   typescript: {

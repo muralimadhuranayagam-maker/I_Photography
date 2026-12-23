@@ -1,3 +1,5 @@
+import type { StripCurve } from "./strip-curves";
+
 export type Locale = "en" | "ta";
 
 export interface MediaAsset {
@@ -107,6 +109,8 @@ export interface SiteSettingsData {
     ratingScore: string;
     praisePercent: string;
   };
+  /** How the About photo strip bends (admin: Scroll design). */
+  stripCurve: StripCurve;
   whatsappNumber: string;
   phone: string;
   email: string;

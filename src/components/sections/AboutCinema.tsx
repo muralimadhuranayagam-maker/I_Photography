@@ -3,6 +3,7 @@
 import React, { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { CurvedStrip } from "@/components/portfolio/CurvedStrip";
+import type { StripCurve } from "@/lib/strip-curves";
 import type { PhotoItem } from "@/lib/types";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import {
@@ -120,7 +121,7 @@ export function AboutCinema({
   statement,
   photos,
   onOpen,
-  stripSwitch,
+  stripCurve,
   stripHint,
 }: {
   cover: string;
@@ -134,7 +135,7 @@ export function AboutCinema({
   /** Photos for the curved strip that appears after the tagline. */
   photos: PhotoItem[];
   onOpen: (index: number) => void;
-  stripSwitch: string;
+  stripCurve: StripCurve;
   stripHint: string;
 }) {
   const reduce = useReducedMotion();
@@ -172,7 +173,7 @@ export function AboutCinema({
   /*
    * Lay the pinned screen out from real measurements, top to bottom:
    *   menu bar | top letter row (+ "About us" in the middle) | photo strip |
-   *   bottom letter row (+ "Change curve" in the middle)
+   *   bottom letter row
    * so nothing overlaps on any screen size.
    */
   const [frame, setFrame] = useState({ topRow: 0, bottomRow: 0, stripTop: 0, stripHeight: 0, navH: 0 });
@@ -338,16 +339,10 @@ export function AboutCinema({
             <CurvedStrip
               photos={photos}
               onOpen={onOpen}
-              switchLabel={stripSwitch}
+              curve={stripCurve}
               dragHint={stripHint}
               fill
               cardScale={0.94}
-              dark
-              controlsStyle={
-                measured
-                  ? { top: frame.bottomRow - frame.stripTop, transform: "translateY(-50%)" }
-                  : undefined
-              }
             />
           </motion.div>
 

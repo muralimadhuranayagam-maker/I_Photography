@@ -6,17 +6,17 @@ import * as THREE from "three";
 import type { PhotoItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { useIsPhone } from "@/hooks/useIsPhone";
+import { bendOf, type StripCurve } from "@/lib/strip-curves";
 
 /**
  * A row of photos on a bent 3D ribbon (WebGL / three.js).
  * - Drifts slowly on its own; page scrolling and dragging push it along.
  * - While it moves fast, the photo edges split into red / blue (RGB shift).
- * - "Change curve" cycles: curved inwards → curved outwards → flat.
+ * - The curve (inwards, outwards, straight) is chosen in the admin: Scroll design.
  * Phones get the same curved strip with smaller photos. Reduced-motion users and browsers
  * without WebGL get a flat row that can be swiped.
  */
 
-const BENDS = [1, -0.75, 0] as const; // inwards, outwards, flat
 const AUTO_SPEED = 38; // px per second
 const MAX_SHIFT = 0.018; // strongest RGB split (in texture UV units)
 
@@ -105,29 +105,23 @@ type Mode = "webgl" | "flat" | null;
 export function CurvedStrip({
   photos,
   onOpen,
-  switchLabel,
+  curve,
   dragHint,
   fill = false,
   cardScale = 0.6,
-  dark = false,
-  controlsStyle,
 }: {
   photos: PhotoItem[];
   /** Called with the photo's index in `photos` when a photo is clicked (never on phones). */
   onOpen: (index: number) => void;
-  switchLabel: string;
+  curve: StripCurve;
   dragHint: string;
   /** Fill the parent's height (used inside the pinned About screen) instead of a fixed height. */
   fill?: boolean;
   /** Photo height as a share of the strip's height. */
   cardScale?: number;
-  /** Light text for the hint, on dark backgrounds. */
-  dark?: boolean;
-  /** Where to put the "Change curve" controls (absolute, relative to the strip). */
-  controlsStyle?: React.CSSProperties;
 }) {
   const [mode, setMode] = useState<Mode>(null);
-  const bendIndex = useRef(0);
+  const bend = bendOf(curve);
   const wrapRef = useRef<HTMLDivElement>(null);
   // On phones the photos are for looking and swiping only: a tap must not open one,
   // it happened by accident while scrolling the page.
@@ -256,7 +250,7 @@ export function CurvedStrip({
     let disposed = false;
 
     const uniforms = {
-      uBend: { value: BENDS[bendIndex.current] as number },
+      uBend: { value: bend },
       uHalfView: { value: 600 },
       uDepth: { value: 150 },
       uShift: { value: 0 },
@@ -285,6 +279,9 @@ export function CurvedStrip({
         },
       });
       const mesh = new THREE.Mesh(geometry, material);
+      // The bend happens in the shader, so three.js would wrongly hide photos it still thinks
+      // are off screen (curved outwards pulls them into view at the edges).
+      mesh.frustumCulled = false;
       scene.add(mesh);
       const card = { mesh, material, index, imgAspect: 0.75 };
       loadPhotoTexture(photo.image.url)
@@ -451,11 +448,6 @@ export function CurvedStrip({
     let raf = 0;
     let visible = false;
     let last = performance.now();
-    let bendTarget = uniforms.uBend.value;
-    const setBend = (e: Event) => {
-      bendTarget = (e as CustomEvent<number>).detail;
-    };
-    wrap.addEventListener("strip:bend", setBend);
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -465,7 +457,6 @@ export function CurvedStrip({
       const speed = dragging ? Math.abs(dragVel) : Math.abs(velocity);
       const shiftTarget = Math.min(MAX_SHIFT, speed * 0.000012);
       uniforms.uShift.value += (shiftTarget - uniforms.uShift.value) * Math.min(1, dt * 8);
-      uniforms.uBend.value += (bendTarget - uniforms.uBend.value) * Math.min(1, dt * 3.5);
       if (dragging) dragVel *= Math.pow(0.02, dt);
 
       const step = cardW + gap;
@@ -493,7 +484,6 @@ export function CurvedStrip({
       io.disconnect();
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
-      wrap.removeEventListener("strip:bend", setBend);
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
@@ -510,14 +500,7 @@ export function CurvedStrip({
     };
     // `urls` stands in for `photos`: rebuild only when the actual images change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, urls]);
-
-  const cycleBend = () => {
-    bendIndex.current = (bendIndex.current + 1) % BENDS.length;
-    wrapRef.current?.dispatchEvent(
-      new CustomEvent("strip:bend", { detail: BENDS[bendIndex.current] })
-    );
-  };
+  }, [mode, urls, bend]);
 
   if (mode === "flat") {
     return (
@@ -583,24 +566,6 @@ export function CurvedStrip({
             </li>
           ))}
         </ul>
-      </div>
-      <div
-        className={cn(
-          "flex items-center justify-center gap-5",
-          controlsStyle ? "absolute inset-x-0" : fill ? "absolute inset-x-0 -top-12" : "mt-2"
-        )}
-        style={controlsStyle}
-      >
-        <button
-          type="button"
-          onClick={cycleBend}
-          className={cn(
-            "cursor-pointer rounded-full px-4 py-2 text-[11px] font-medium uppercase tracking-[0.16em] transition-opacity hover:opacity-80",
-            dark ? "bg-white text-[#0a0a0a]" : "bg-[#0a0a0a] text-white"
-          )}
-        >
-          {switchLabel}
-        </button>
       </div>
     </div>
   );

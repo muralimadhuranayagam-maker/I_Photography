@@ -28,6 +28,8 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { YesNoCell as YesNoCell_07f513c68167caf320c51b8dc6c45309 } from '../../../components/admin/ListCells'
 import { PhotoSizeGuide as PhotoSizeGuide_2c73a2dfe47bed7fa6b4d5493af48cef } from '../../../components/admin/PhotoSize'
+import { CurvePicker as CurvePicker_e08178c72400b681b856414366884ce1 } from '../../../components/admin/CurvePicker'
+import { SaveButton as SaveButton_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { BrandIcon as BrandIcon_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { LoginBrand as LoginBrand_81fda60f3e3709e861f40982a767707d } from '../../../components/admin/Brand'
 import { NavBottom as NavBottom_b520312faeb5c16880cda662d3b852e7 } from '../../../components/admin/NavBottom'
@@ -67,6 +69,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/ListCells#YesNoCell": YesNoCell_07f513c68167caf320c51b8dc6c45309,
   "/components/admin/PhotoSize#PhotoSizeGuide": PhotoSizeGuide_2c73a2dfe47bed7fa6b4d5493af48cef,
+  "/components/admin/CurvePicker#CurvePicker": CurvePicker_e08178c72400b681b856414366884ce1,
+  "@payloadcms/ui#SaveButton": SaveButton_3817bf644402e67bfe6577f60ef982de,
   "/components/admin/Brand#BrandIcon": BrandIcon_81fda60f3e3709e861f40982a767707d,
   "/components/admin/Brand#LoginBrand": LoginBrand_81fda60f3e3709e861f40982a767707d,
   "/components/admin/NavBottom#NavBottom": NavBottom_b520312faeb5c16880cda662d3b852e7,

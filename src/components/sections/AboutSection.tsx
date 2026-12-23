@@ -13,16 +13,20 @@ import { Reveal } from "@/components/motion/Reveal";
 import { AboutBeginnings } from "@/components/sections/AboutBeginnings";
 import { AboutCinema } from "@/components/sections/AboutCinema";
 import { AboutTeam } from "@/components/sections/AboutTeam";
+import type { StripCurve } from "@/lib/strip-curves";
 import type { PhotoItem, SiteSettingsData } from "@/lib/types";
 
 /** Photos come from Site Settings → Homepage section photos (placeholders until uploaded). */
 export function AboutSection({
   images,
   stripPhotos,
+  stripCurve,
 }: {
   images: SiteSettingsData["sectionImages"];
   /** Portfolio photos shown on the curved strip inside the About opening. */
   stripPhotos: PhotoItem[];
+  /** How that strip bends, chosen in the admin (Scroll design). */
+  stripCurve: StripCurve;
 }) {
   const t = useTranslations("about");
   const tp = useTranslations("portfolio");
@@ -41,7 +45,7 @@ export function AboutSection({
         statement={t("statement")}
         photos={stripPhotos}
         onOpen={setOpenIndex}
-        stripSwitch={tp("stripSwitch")}
+        stripCurve={stripCurve}
         stripHint={tp("stripHint")}
       />
       <Lightbox

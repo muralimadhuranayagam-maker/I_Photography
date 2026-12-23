@@ -491,6 +491,85 @@ button, input, select, textarea {
   gap: 8px;
 }
 
+/* Scroll design: one card per curve */
+.ip-curves {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ip-curves > legend {
+  padding: 0;
+}
+
+.ip-curves > .field-description {
+  margin: 4px 0 18px;
+}
+
+.ip-curve-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.ip-curve {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px var(--hairline);
+  cursor: pointer;
+}
+
+.ip-curve:hover {
+  box-shadow: 0 0 0 1px #b9b9c0;
+}
+
+.ip-curve:has(input:checked) {
+  box-shadow: 0 0 0 2.5px var(--night);
+}
+
+.ip-curve:has(input:focus-visible) {
+  outline: 3px solid rgba(143, 107, 46, 0.55);
+  outline-offset: 4px;
+}
+
+.ip-curve input {
+  position: absolute;
+  right: 16px;
+  bottom: 24px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--night);
+  cursor: pointer;
+}
+
+.ip-curve-preview {
+  display: block;
+  width: 100%;
+  height: 150px;
+  background: var(--night);
+}
+
+.ip-curve-text {
+  display: block;
+  padding: 14px 48px 16px 16px;
+}
+
+.ip-curve-text > * {
+  display: block;
+}
+
+.ip-curve-text strong {
+  font-weight: 600;
+}
+
+.ip-curve-text span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
 /* Photo upload box */
 .file-field__upload {
   border-radius: 22px;

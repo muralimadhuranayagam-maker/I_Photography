@@ -1,3 +1,4 @@
+import { DEFAULT_STRIP_CURVE } from "./strip-curves";
 import type {
   AlbumItem,
   CategoryItem,
@@ -201,6 +202,7 @@ export function getFallbackSiteSettings(locale: Locale): SiteSettingsData {
       ratingScore: "5.0",
       praisePercent: "100%",
     },
+    stripCurve: DEFAULT_STRIP_CURVE,
     whatsappNumber: "917806996699",
     phone: "+91 78069 96699",
     email: "hello@iraiphotography.com",

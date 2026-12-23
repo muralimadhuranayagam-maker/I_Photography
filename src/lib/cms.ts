@@ -22,6 +22,7 @@ import {
   getFallbackSiteSettings,
 } from "./fallback-data";
 import { SITE_CONTENT_TAG } from "./cache-tags";
+import { isStripCurve } from "./strip-curves";
 
 function hasDatabaseConfigured(): boolean {
   const url = process.env.DATABASE_URL;
@@ -93,6 +94,7 @@ async function loadSiteData(locale: Locale): Promise<SiteData> {
 
   const [
     settingsDoc,
+    scrollDoc,
     catRes,
     albumRes,
     photoRes,
@@ -101,6 +103,7 @@ async function loadSiteData(locale: Locale): Promise<SiteData> {
     igRes,
   ] = await Promise.all([
     payload.findGlobal({ slug: "site-settings", locale, fallbackLocale: "en", depth: 2 }),
+    payload.findGlobal({ slug: "scroll-design", depth: 0 }),
     payload.find({ collection: "categories", locale, fallbackLocale: "en", sort: "order", limit: 20 }),
     payload.find({ collection: "albums", locale, fallbackLocale: "en", where: { published: { equals: true } }, sort: "-featured", limit: 50, depth: 2 }),
     payload.find({ collection: "photos", locale, fallbackLocale: "en", where: { showOnHomeGrid: { equals: true } }, sort: "order", limit: 120, depth: 2 }),
@@ -243,6 +246,7 @@ async function loadSiteData(locale: Locale): Promise<SiteData> {
       ratingScore: String(settingsDoc.stats?.ratingScore || fallback.settings.stats.ratingScore),
       praisePercent: String(settingsDoc.stats?.praisePercent || fallback.settings.stats.praisePercent),
     },
+    stripCurve: isStripCurve(scrollDoc.curve) ? scrollDoc.curve : fallback.settings.stripCurve,
     whatsappNumber: String(settingsDoc.whatsappNumber || fallback.settings.whatsappNumber),
     phone: String(settingsDoc.phone || fallback.settings.phone),
     email: String(settingsDoc.email || fallback.settings.email),
@@ -267,7 +271,7 @@ async function loadSiteData(locale: Locale): Promise<SiteData> {
 
 /** Kept until something is saved in the admin (see hooks/refreshSite), re-checked hourly as a safety net. */
 // Raise the version when the built-in default content changes, so an old copy isn't reused.
-const loadCachedSiteData = unstable_cache(loadSiteData, ["site-data", "v3"], {
+const loadCachedSiteData = unstable_cache(loadSiteData, ["site-data", "v4"], {
   tags: [SITE_CONTENT_TAG],
   revalidate: 3600,
 });
