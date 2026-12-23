@@ -5,6 +5,7 @@ import Image from "next/image";
 import * as THREE from "three";
 import type { PhotoItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 /**
  * A row of photos on a bent 3D ribbon (WebGL / three.js).
@@ -112,7 +113,7 @@ export function CurvedStrip({
   controlsStyle,
 }: {
   photos: PhotoItem[];
-  /** Called with the photo's index in `photos` when a photo is clicked. */
+  /** Called with the photo's index in `photos` when a photo is clicked (never on phones). */
   onOpen: (index: number) => void;
   switchLabel: string;
   dragHint: string;
@@ -128,10 +129,13 @@ export function CurvedStrip({
   const [mode, setMode] = useState<Mode>(null);
   const bendIndex = useRef(0);
   const wrapRef = useRef<HTMLDivElement>(null);
-  const onOpenRef = useRef(onOpen);
+  // On phones the photos are for looking and swiping only: a tap must not open one,
+  // it happened by accident while scrolling the page.
+  const isPhone = useIsPhone();
+  const onOpenRef = useRef<((index: number) => void) | null>(null);
   useEffect(() => {
-    onOpenRef.current = onOpen;
-  }, [onOpen]);
+    onOpenRef.current = isPhone ? null : onOpen;
+  }, [onOpen, isPhone]);
 
   // Decide once on the client which version to show.
   useEffect(() => {
@@ -408,17 +412,24 @@ export function CurvedStrip({
       lastX = e.clientX;
       lastMoveT = now;
     };
-    const onUp = (e: PointerEvent) => {
-      if (!dragging) return;
+    const endDrag = () => {
+      if (!dragging) return false;
       dragging = false;
       canvas.style.cursor = "grab";
       velocity += dragVel * 0.9;
-      if (dragMoved < 6) openAt(e.clientX - canvas.getBoundingClientRect().left);
+      return true;
+    };
+    // The browser took the touch over to scroll the page: not a tap, so never open a photo.
+    const onCancel = () => {
+      endDrag();
+    };
+    const onUp = (e: PointerEvent) => {
+      if (endDrag() && dragMoved < 6) openAt(e.clientX - canvas.getBoundingClientRect().left);
     };
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointercancel", onCancel);
 
     // Screen x of a point on the ribbon, after the bend and perspective.
     const project = (x: number) => {
@@ -430,7 +441,7 @@ export function CurvedStrip({
       for (const c of cards) {
         const x = c.mesh.position.x;
         if (px >= project(x - cardW / 2) && px <= project(x + cardW / 2)) {
-          onOpenRef.current(c.index);
+          onOpenRef.current?.(c.index);
           return;
         }
       }
@@ -486,7 +497,7 @@ export function CurvedStrip({
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
-      canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointercancel", onCancel);
       cards.forEach((c) => c.material.dispose());
       geometry.dispose();
       disposed = true;
@@ -518,22 +529,33 @@ export function CurvedStrip({
         )}
       >
         {/* Listed twice so the glide can loop without a jump */}
-        {[...photos, ...photos].map((p, i) => (
-          <button
-            key={`${p.id}-${i}`}
-            type="button"
-            onClick={() => onOpen(i % photos.length)}
-            tabIndex={i >= photos.length ? -1 : undefined}
-            aria-hidden={i >= photos.length || undefined}
-            className={cn(
-              "relative aspect-[4/5] shrink-0 cursor-pointer overflow-hidden bg-[#ececec]",
-              fill ? "w-[40vw] max-w-[260px]" : "w-[42vw] max-w-[240px]"
-            )}
-            aria-label={p.title || p.image.alt}
-          >
+        {[...photos, ...photos].map((p, i) => {
+          const isCopy = i >= photos.length;
+          const className = cn(
+            "relative aspect-[4/5] shrink-0 overflow-hidden bg-[#ececec]",
+            fill ? "w-[40vw] max-w-[260px]" : "w-[42vw] max-w-[240px]"
+          );
+          const image = (
             <Image src={p.image.url} alt={p.image.alt} fill sizes="45vw" className="object-cover" />
-          </button>
-        ))}
+          );
+          return isPhone ? (
+            <div key={`${p.id}-${i}`} aria-hidden={isCopy || undefined} className={className}>
+              {image}
+            </div>
+          ) : (
+            <button
+              key={`${p.id}-${i}`}
+              type="button"
+              onClick={() => onOpen(i % photos.length)}
+              tabIndex={isCopy ? -1 : undefined}
+              aria-hidden={isCopy || undefined}
+              className={cn(className, "cursor-pointer")}
+              aria-label={p.title || p.image.alt}
+            >
+              {image}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -551,9 +573,13 @@ export function CurvedStrip({
         <ul className="sr-only">
           {photos.map((p, i) => (
             <li key={p.id}>
-              <button type="button" onClick={() => onOpen(i)}>
-                {p.title || p.image.alt}
-              </button>
+              {isPhone ? (
+                p.title || p.image.alt
+              ) : (
+                <button type="button" onClick={() => onOpen(i)}>
+                  {p.title || p.image.alt}
+                </button>
+              )}
             </li>
           ))}
         </ul>

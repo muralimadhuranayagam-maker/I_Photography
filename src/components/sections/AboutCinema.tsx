@@ -4,6 +4,7 @@ import React, { useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { CurvedStrip } from "@/components/portfolio/CurvedStrip";
 import type { PhotoItem } from "@/lib/types";
+import { useIsPhone } from "@/hooks/useIsPhone";
 import {
   motion,
   useMotionValueEvent,
@@ -15,29 +16,19 @@ import {
 
 /**
  * Cinematic opening of the About section:
- * 1. A full-screen dark photo stays pinned while the word (e.g. "ABOUT")
+ * 1. A full-screen dark photo stays pinned while the word ("IR")
  *    breaks apart, its letters drifting out towards the corners.
  * 2. A large statement below lights up word by word, grey → white, as you scroll.
  */
 
 /** Where each letter ends up, as fractions of the stage (x, y). */
-const CORNERS_4: Array<[number, number]> = [
+const CORNERS_2: Array<[number, number]> = [
   [0.12, 0.2], // I → top left
-  [0.88, 0.2], // R → top right
-  [0.12, 0.85], // A → bottom left
-  [0.88, 0.85], // I → bottom right
-];
-const LETTER_TARGETS: Array<[number, number]> = [
-  [0.13, 0.2], // A → top left
-  [0.86, 0.2], // B → top right
-  [0.44, 0.85], // O → bottom middle
-  [0.55, 0.85], // U → bottom middle
-  [0.87, 0.85], // T → bottom right
+  [0.88, 0.85], // R → bottom right
 ];
 
 function targetFor(i: number, n: number): [number, number] {
-  if (n === CORNERS_4.length) return CORNERS_4[i];
-  if (n === LETTER_TARGETS.length) return LETTER_TARGETS[i];
+  if (n === CORNERS_2.length) return CORNERS_2[i];
   // Any other word: alternate top / bottom rows, spread across the width.
   const x = n === 1 ? 0.5 : 0.12 + (0.76 * i) / (n - 1);
   return [x, i % 2 === 0 ? 0.2 : 0.85];
@@ -54,6 +45,30 @@ const SPREAD: [number, number] = [0.03, 0.28];
 const END_SCALE = 0.5; // letter size once parted
 const EDGE_PAD = 22; // px between the menu bar / screen bottom and the letter rows
 const ROW_GAP = 16; // px between a letter row and the photo strip
+const BRACKET_TOP = 14; // px between the menu bar and the top corner lines
+const PHONE_CORNER_GAP = 6; // px between a parted letter and its corner lines, on phones
+
+/**
+ * Edges of the drawn letter inside its box (px, before scaling). The box itself has
+ * empty space around the letter, so lining up the box leaves the letter looking off.
+ */
+function inkEdges(el: HTMLElement) {
+  const ctx = document.createElement("canvas").getContext("2d");
+  const box = { left: 0, right: el.offsetWidth, top: 0, bottom: el.offsetHeight };
+  if (!ctx) return box;
+  const cs = getComputedStyle(el);
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const m = ctx.measureText(el.textContent ?? "");
+  const baseline =
+    (el.offsetHeight - m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2 +
+    m.fontBoundingBoxAscent;
+  return {
+    left: -m.actualBoundingBoxLeft,
+    right: m.actualBoundingBoxRight,
+    top: baseline - m.actualBoundingBoxAscent,
+    bottom: baseline + m.actualBoundingBoxDescent,
+  };
+}
 
 function Letter({
   char,
@@ -123,8 +138,11 @@ export function AboutCinema({
   stripHint: string;
 }) {
   const reduce = useReducedMotion();
+  const isPhone = useIsPhone();
   const pinRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const topLeftRef = useRef<HTMLSpanElement>(null);
+  const bottomRightRef = useRef<HTMLSpanElement>(null);
   const statementRef = useRef<HTMLParagraphElement>(null);
   const letters = Array.from(word);
   const [deltas, setDeltas] = useState(() => letters.map(() => ({ x: 0, y: 0 })));
@@ -177,6 +195,24 @@ export function AboutCinema({
           // offsetLeft/Top ignore the current transform, so this is the resting spot.
           const cx = el.offsetLeft + el.offsetWidth / 2 + (el.offsetParent as HTMLElement).offsetLeft;
           const cy = el.offsetTop + el.offsetHeight / 2 + (el.offsetParent as HTMLElement).offsetTop;
+          // Phones: tuck the two letters into their corner lines, same gap on both sides.
+          const tl = topLeftRef.current;
+          const br = bottomRightRef.current;
+          if (isPhone && spans.length === 2 && tl && br) {
+            const ink = inkEdges(el);
+            const gap = PHONE_CORNER_GAP + 1; // + the line itself
+            const inkX = (edge: number) => cx + (edge - el.offsetWidth / 2) * END_SCALE;
+            const inkY = (edge: number) => cy + (edge - el.offsetHeight / 2) * END_SCALE;
+            return i === 0
+              ? {
+                  x: tl.offsetLeft + gap - inkX(ink.left),
+                  y: navH + BRACKET_TOP + gap - inkY(ink.top),
+                }
+              : {
+                  x: br.offsetLeft + br.offsetWidth - gap - inkX(ink.right),
+                  y: br.offsetTop + br.offsetHeight - gap - inkY(ink.bottom),
+                };
+          }
           const [fx, fy] = targetFor(i, spans.length);
           return { x: s.width * fx - cx, y: (fy < 0.5 ? topRow : bottomRow) - cy };
         })
@@ -185,11 +221,17 @@ export function AboutCinema({
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(stage);
-    return () => ro.disconnect();
-  }, [reduce, word]);
+    // The letter shapes are only right once the font has arrived.
+    let live = true;
+    if (isPhone) void document.fonts.ready.then(() => live && measure());
+    return () => {
+      live = false;
+      ro.disconnect();
+    };
+  }, [reduce, word, isPhone]);
 
   const measured = frame.stripHeight > 0;
-  const bracketTop = measured ? frame.navH + 14 : undefined;
+  const bracketTop = measured ? frame.navH + BRACKET_TOP : undefined;
 
   const words = statement.split(/\s+/).filter(Boolean);
 
@@ -217,10 +259,10 @@ export function AboutCinema({
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.55)_100%)]" />
 
           {/* Thin corner brackets */}
-          <span aria-hidden className="absolute left-5 top-[72px] h-7 w-7 border-l border-t border-white/45 sm:left-8" style={{ top: bracketTop }} />
+          <span ref={topLeftRef} aria-hidden className="absolute left-5 top-[72px] h-7 w-7 border-l border-t border-white/45 sm:left-8" style={{ top: bracketTop }} />
           <span aria-hidden className="absolute right-5 top-[72px] h-7 w-7 border-r border-t border-white/45 sm:right-8" style={{ top: bracketTop }} />
           <span aria-hidden className="absolute bottom-6 left-5 h-7 w-7 border-b border-l border-white/45 sm:left-8" />
-          <span aria-hidden className="absolute bottom-6 right-5 h-7 w-7 border-b border-r border-white/45 sm:right-8" />
+          <span ref={bottomRightRef} aria-hidden className="absolute bottom-6 right-5 h-7 w-7 border-b border-r border-white/45 sm:right-8" />
 
           <p
             className="mono-label absolute left-1/2 top-[80px] z-[4] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap !text-white/70 before:!bg-white/40"

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { useIsPhone } from "@/hooks/useIsPhone";
 
 /** The WhatsApp mark (phone inside a speech bubble). */
 export function WhatsAppLogo({ className }: { className?: string }) {
@@ -51,7 +52,10 @@ export function FloatingWhatsApp({
   const t = useTranslations("floatingWhatsApp");
   const reduce = useReducedMotion();
   const [footerInView, setFooterInView] = useState(false);
-  const [bubble, setBubble] = useState<"hidden" | "typing" | "shown">("hidden");
+  const [bubbleState, setBubble] = useState<"hidden" | "typing" | "shown">("hidden");
+  // No greeting on phones, it covered the page there. The button keeps its "1" and its waves.
+  const isPhone = useIsPhone();
+  const bubble = isPhone ? "hidden" : bubbleState;
   const [reached, setReached] = useState(!showFromId);
 
   // Hidden during the hero and the pinned About screen; appears as the statement comes up.
