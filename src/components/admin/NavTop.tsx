@@ -12,10 +12,10 @@ export function NavTop() {
       <NewEnquiries />
       <Link href="/admin" className="ip-nav-brand" aria-label="Go to dashboard">
         <Image
-          src="/brand/iphotographz-logo.png"
+          src="/brand/iphotographz-ir.png"
           alt="IPHOTOGRAPHZ, Ordinary Staysout"
-          width={447}
-          height={81}
+          width={1058}
+          height={167}
           priority
         />
       </Link>

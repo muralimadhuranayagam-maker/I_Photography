@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 import { useIsPhone } from "@/hooks/useIsPhone";
 
@@ -140,7 +141,9 @@ export function FloatingWhatsApp({
                 </button>
                 <a href={href} target="_blank" rel="noopener noreferrer" onClick={closeBubble} className="block">
                   <div className="wa-bubble-head">
-                    <span className="wa-bubble-avatar">IR</span>
+                    <span className="wa-bubble-avatar">
+                      <BrandMark className="w-[24px]" />
+                    </span>
                     <span className="min-w-0">
                       <span className="wa-bubble-name">{t("name")}</span>
                       <span className="wa-bubble-status">

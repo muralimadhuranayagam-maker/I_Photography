@@ -68,7 +68,7 @@
     "cta": "See our services",
     "imageAlt": "Irai Anbu Dhanapal, founder of IPhotographz, looking through the camera",
     "detailAlt": "Behind the scenes with IPhotographz",
-    "cinemaWord": "IR",
+    "cinemaWord": "I",
     "cinemaTagline": "A small Chennai studio for honest, unhurried wedding stories.",
     "scrollHint": "Scroll",
     "statement": "We don't direct your day. We watch it closely, wait for the moments no one plans, and keep them exactly as they felt.",
@@ -134,6 +134,19 @@
     "label": "Our services",
     "title": "Crafted for every celebration.",
     "titleSoft": "Simple collections, tailored to you.",
+    "perksLabel": "With every booking",
+    "perks": [
+      {
+        "title": "Unlimited",
+        "titleSoft": "photos",
+        "desc": "No photo count to worry about. We keep shooting through your whole celebration."
+      },
+      {
+        "title": "Complimentary",
+        "titleSoft": "extras",
+        "desc": "Added to your booking at no extra cost. Ask us what's included for your event."
+      }
+    ],
     "enquire": "Enquire",
     "customTitle": "Something different in mind?",
     "customBody": "Destination weddings, multi-day events or a custom brief — we'll build a collection around it.",
@@ -376,11 +389,28 @@
         "title": "Relive",
         "desc": "Receive your hand-edited gallery and heirloom album."
       }
-    ],
-    "testimonialsLabel": "Kind words",
-    "prev": "Previous testimonial",
-    "next": "Next testimonial",
-    "ratingText": "5.0 average from 500+ families"
+    ]
+  },
+  "reviewBoard": {
+    "label": "Kind words",
+    "title": "Words from",
+    "titleSoft": "our couples.",
+    "stars": "{score} out of 5 stars",
+    "basedOn": "Based on {count, plural, one {# review} other {# reviews}}",
+    "barLabel": "{stars} stars: {count, plural, one {# review} other {# reviews}}",
+    "summaryLabel": "The summary",
+    "summary": "What comes up most is how calm the team stays on the day. Couples talk about natural photos with no stiff poses, and an album that still moves them each time they open it.",
+    "filterLabel": "Filter reviews by event",
+    "showAll": "Show all {count} reviews",
+    "events": {
+      "all": "All",
+      "wedding": "Wedding",
+      "preWedding": "Pre-wedding",
+      "engagement": "Engagement",
+      "babyShower": "Baby shower",
+      "maternity": "Maternity",
+      "birthday": "Birthday"
+    }
   },
   "booking": {
     "label": "Booking & enquiry",

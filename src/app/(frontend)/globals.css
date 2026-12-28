@@ -508,7 +508,6 @@ html[lang="ta"] {
     border: 1px solid #0a0a0a;
     pointer-events: none;
   }
-  .frame-offset-sm,
   .frame-offset-responsive {
     position: relative;
   }
@@ -525,14 +524,6 @@ html[lang="ta"] {
     .frame-offset-responsive::before {
       transform: translate(18px, 18px);
     }
-  }
-  .frame-offset-sm::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: translate(10px, 10px);
-    border: 1px solid #0a0a0a;
-    pointer-events: none;
   }
 
   /* People in About: light heading for the name, small grey studio line */
@@ -685,6 +676,10 @@ html[lang="ta"] {
 }
 .nav-tone-logo {
   transition: filter 0.45s ease;
+}
+/* The letters in the logo's box fade out while the About opening's "I" flies to them */
+.nav-logo-letters {
+  opacity: var(--logo-letter, 1);
 }
 [data-tone="dark"] .nav-tone-logo {
   filter: invert(1);
@@ -1245,9 +1240,6 @@ html[lang="ta"] .mega-story-title {
   height: 36px;
   flex: none;
   border-radius: 999px;
-  font-family: var(--font-serif), Georgia, serif;
-  font-size: 15px;
-  font-weight: 600;
   color: #111111;
   background: #ffffff;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);

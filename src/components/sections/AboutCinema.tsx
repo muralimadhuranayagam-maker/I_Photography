@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { CurvedStrip } from "@/components/portfolio/CurvedStrip";
 import type { StripCurve } from "@/lib/strip-curves";
 import type { PhotoItem } from "@/lib/types";
 import { useIsPhone } from "@/hooks/useIsPhone";
 import {
+  animate,
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
@@ -17,15 +20,16 @@ import {
 
 /**
  * Cinematic opening of the About section:
- * 1. A full-screen dark photo stays pinned while the word ("IR")
+ * 1. A full-screen dark photo stays pinned while the word opens up: a single letter ("I")
+ *    turns once, shrinks and lands on the "I" of the boxed IR in the header logo; a longer word
  *    breaks apart, its letters drifting out towards the corners.
  * 2. A large statement below lights up word by word, grey → white, as you scroll.
  */
 
 /** Where each letter ends up, as fractions of the stage (x, y). */
 const CORNERS_2: Array<[number, number]> = [
-  [0.12, 0.2], // I → top left
-  [0.88, 0.85], // R → bottom right
+  [0.12, 0.2], // first letter → top left
+  [0.88, 0.85], // second letter → bottom right
 ];
 
 function targetFor(i: number, n: number): [number, number] {
@@ -37,13 +41,15 @@ function targetFor(i: number, n: number): [number, number] {
 
 /*
  * Scroll timeline of the pinned screen (0 → 1):
- *   0.03–0.28  letters part and drift to the corners
+ *   0.03–0.26  the single letter flies into the logo (or, to 0.28, letters part to the corners)
  *   0.24–0.32  tagline fades in, 0.40–0.47 fades out
  *   0.45–0.55  the curved photo strip rises in between the letters
  *   0.55–1.00  the strip stays; scrolling pushes it along, then the page moves on
  */
 const SPREAD: [number, number] = [0.03, 0.28];
 const END_SCALE = 0.5; // letter size once parted
+const FLY: [number, number] = [0.03, 0.26]; // the single letter's flight into the logo
+const LOGO_LETTER = { x: 49.5 / 1058, y: 74.5 / 167, height: 105 / 167 }; // the "I" inside the logo picture
 const EDGE_PAD = 22; // px between the menu bar / screen bottom and the letter rows
 const ROW_GAP = 16; // px between a letter row and the photo strip
 const BRACKET_TOP = 14; // px between the menu bar and the top corner lines
@@ -90,6 +96,68 @@ function Letter({
       style={{ x, y, scale }}
     >
       {char}
+    </motion.span>
+  );
+}
+
+const WORD_TYPE =
+  "select-none font-[family-name:var(--font-serif)] text-[clamp(76px,15vw,240px)] font-light leading-none";
+
+/** From the letter's resting place on the pinned screen to the "I" in the header logo (px). */
+interface Flight {
+  left: number;
+  top: number;
+  /** Centre of the drawn letter inside its box: it turns and shrinks around this point. */
+  origin: string;
+  x: number;
+  y: number;
+  scale: number;
+}
+
+const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+
+/** A word of one letter: this one waits on the photo, then FlyingLetter takes over. */
+function SoloLetter({ char, progress }: { char: string; progress: MotionValue<number> }) {
+  const opacity = useTransform(progress, (p) => (p > FLY[0] ? 0 : 1));
+  return (
+    <motion.span data-letter className="inline-block" style={{ opacity }}>
+      {char}
+    </motion.span>
+  );
+}
+
+/** The same letter drawn inside the header, so it can pass over the bar and land in the logo. */
+function FlyingLetter({
+  char,
+  flight,
+  progress,
+  bounce,
+}: {
+  char: string;
+  flight: Flight;
+  progress: MotionValue<number>;
+  bounce: MotionValue<number>;
+}) {
+  const t = useTransform(progress, FLY, [0, 1]);
+  const x = useTransform(t, (v) => flight.x * easeInOut(v));
+  const y = useTransform(() => flight.y * easeInOut(t.get()) + bounce.get());
+  const scale = useTransform(t, (v) => 1 + (flight.scale - 1) * easeInOut(v));
+  const rotateY = useTransform(t, (v) => 360 * easeInOut(v));
+  // It stays until the logo's own letters are back (the R joins it there), then leaves.
+  const opacity = useTransform(progress, (p) =>
+    p <= FLY[0] ? 0 : 1 - Math.min(1, Math.max(0, (p - 0.265) / 0.015))
+  );
+  return (
+    <motion.span
+      className={`absolute text-white ${WORD_TYPE}`}
+      style={{ left: flight.left, top: flight.top, transformOrigin: flight.origin, x, y, scale, opacity }}
+    >
+      <motion.span
+        className="inline-block"
+        style={{ transformOrigin: flight.origin, transformPerspective: 900, rotateY }}
+      >
+        {char}
+      </motion.span>
     </motion.span>
   );
 }
@@ -161,6 +229,41 @@ export function AboutCinema({
   // While the visitor hasn't scrolled yet, the title gently bounces to invite a scroll.
   const [atRest, setAtRest] = useState(true);
   useMotionValueEvent(scrollYProgress, "change", (p) => setAtRest(p < 0.005));
+  const bounce = useMotionValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    const run = atRest
+      ? animate(bounce, [0, -18, 0, -7, 0], {
+          duration: 1.5,
+          times: [0, 0.32, 0.6, 0.8, 1],
+          ease: ["easeOut", "easeIn", "easeOut", "easeIn"],
+          repeat: Infinity,
+          repeatDelay: 1.3,
+          delay: 0.8,
+        })
+      : animate(bounce, 0, { duration: 0.35, ease: "easeOut" });
+    return () => run.stop();
+  }, [atRest, bounce, reduce]);
+
+  // The logo's box empties as the big letter sets off, and fills again when it lands.
+  const solo = letters.length === 1;
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const [flightSlot, setFlightSlot] = useState<HTMLElement | null>(null);
+  const logoLetter = useTransform(scrollYProgress, [0.005, 0.03, 0.245, 0.265], [1, 0, 0, 1]);
+  const flying = solo && !reduce && !!flight;
+  useEffect(() => {
+    const logo = flying ? document.querySelector<HTMLElement>("[data-nav-logo]") : null;
+    if (!logo) return;
+    const show = (v: number) => {
+      logo.style.setProperty("--logo-letter", String(v));
+    };
+    show(logoLetter.get());
+    const off = logoLetter.on("change", show);
+    return () => {
+      off();
+      show(1);
+    };
+  }, [flying, logoLetter]);
   const subtitleOpacity = useTransform(scrollYProgress, [0.02, 0.1], [1, 0]);
   const subtitleY = useTransform(scrollYProgress, [0.02, 0.1], [0, 14]);
   const taglineOpacity = useTransform(scrollYProgress, [0.24, 0.32, 0.4, 0.47], [0, 1, 1, 0]);
@@ -190,6 +293,27 @@ export function AboutCinema({
       const stripTop = topRow + letterH / 2 + ROW_GAP;
       const stripHeight = Math.max(120, bottomRow - letterH / 2 - ROW_GAP - stripTop);
       setFrame({ topRow, bottomRow, stripTop, stripHeight, navH });
+
+      const el = spans[0];
+      const logo = document.querySelector("[data-nav-logo]")?.getBoundingClientRect();
+      if (spans.length === 1 && logo?.width) {
+        const parent = el.offsetParent as HTMLElement;
+        const left = el.offsetLeft + parent.offsetLeft;
+        const top = el.offsetTop + parent.offsetTop;
+        const ink = inkEdges(el);
+        const inkX = (ink.left + ink.right) / 2;
+        const inkY = (ink.top + ink.bottom) / 2;
+        const headerTop = document.querySelector("header")?.getBoundingClientRect().top ?? 0;
+        setFlight({
+          left,
+          top,
+          origin: `${inkX}px ${inkY}px`,
+          x: logo.left + logo.width * LOGO_LETTER.x - (left + inkX),
+          y: logo.top - headerTop + logo.height * LOGO_LETTER.y - (top + inkY),
+          scale: (logo.height * LOGO_LETTER.height) / (ink.bottom - ink.top),
+        });
+        setFlightSlot(document.getElementById("nav-logo-flight"));
+      }
 
       setDeltas(
         spans.map((el, i) => {
@@ -224,12 +348,12 @@ export function AboutCinema({
     ro.observe(stage);
     // The letter shapes are only right once the font has arrived.
     let live = true;
-    if (isPhone) void document.fonts.ready.then(() => live && measure());
+    if (isPhone || solo) void document.fonts.ready.then(() => live && measure());
     return () => {
       live = false;
       ro.disconnect();
     };
-  }, [reduce, word, isPhone]);
+  }, [reduce, word, isPhone, solo]);
 
   const measured = frame.stripHeight > 0;
   const bracketTop = measured ? frame.navH + BRACKET_TOP : undefined;
@@ -275,35 +399,19 @@ export function AboutCinema({
           {/* The word (kept above the photo strip, but never blocks dragging it) */}
           <motion.div
             className="pointer-events-none absolute inset-0 z-[3] flex flex-col items-center justify-center"
-            animate={
-              reduce
-                ? undefined
-                : atRest
-                  ? { y: [0, -18, 0, -7, 0] }
-                  : { y: 0 }
-            }
-            transition={
-              atRest
-                ? {
-                    duration: 1.5,
-                    times: [0, 0.32, 0.6, 0.8, 1],
-                    ease: ["easeOut", "easeIn", "easeOut", "easeIn"],
-                    repeat: Infinity,
-                    repeatDelay: 1.3,
-                    delay: 0.8,
-                  }
-                : { duration: 0.35, ease: "easeOut" }
-            }
+            style={reduce ? undefined : { y: bounce }}
           >
             <h2
               aria-label={`${word} ${subtitle}`}
-              className="select-none font-[family-name:var(--font-serif)] text-[clamp(76px,15vw,240px)] font-light leading-none tracking-[0.04em]"
+              className={solo ? WORD_TYPE : `${WORD_TYPE} tracking-[0.04em]`}
             >
               {letters.map((ch, i) =>
                 reduce ? (
                   <span key={i} aria-hidden>
                     {ch}
                   </span>
+                ) : solo ? (
+                  <SoloLetter key={i} char={ch} progress={scrollYProgress} />
                 ) : (
                   <Letter key={i} char={ch} delta={deltas[i]} progress={scrollYProgress} />
                 )
@@ -318,6 +426,17 @@ export function AboutCinema({
             </motion.p>
           </motion.div>
 
+          {flying && flightSlot &&
+            createPortal(
+              <FlyingLetter
+                char={letters[0]}
+                flight={flight}
+                progress={scrollYProgress}
+                bounce={bounce}
+              />,
+              flightSlot
+            )}
+
           {/* Tagline appears once the letters have parted */}
           {!reduce && (
           <motion.p
@@ -328,7 +447,7 @@ export function AboutCinema({
           </motion.p>
           )}
 
-          {/* The curved photo strip, framed by the letters */}
+          {/* The curved photo strip */}
           <motion.div
             className="absolute inset-x-0 top-[29%] z-[2] h-[46%]"
             style={{

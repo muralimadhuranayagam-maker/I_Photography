@@ -61,7 +61,7 @@ export const Reviews: CollectionConfig = {
           Cell: "/components/admin/ListCells#PhotoCell",
           beforeInput: [photoSizeNote("review")],
         },
-        description: "Optional. Shown as a polaroid beside the review.",
+        description: "Optional. Shown at the top of the review card.",
       },
     },
     {

@@ -10,10 +10,10 @@ export async function LoginBrand() {
         <Image src={settings.sectionImages.bookingBackdrop} alt="" fill sizes="100vw" />
       </div>
       <Image
-        src="/brand/iphotographz-logo.png"
+        src="/brand/iphotographz-ir.png"
         alt="IPHOTOGRAPHZ, Ordinary Staysout"
-        width={447}
-        height={81}
+        width={1058}
+        height={167}
         priority
       />
       <p>Studio panel</p>
@@ -21,7 +21,7 @@ export async function LoginBrand() {
   );
 }
 
-/** The IR monogram on its own, used in the top bar. */
+/** The boxed "IR" on its own, used in the top bar. */
 export function BrandIcon() {
   return <span className="ip-monogram" role="img" aria-label="Dashboard" />;
 }

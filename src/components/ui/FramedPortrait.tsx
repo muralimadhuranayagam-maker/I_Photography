@@ -18,7 +18,7 @@ export function FramedPortrait({
   card: React.ReactNode;
   className?: string;
   cardClassName?: string;
-  /** frame-offset, or frame-offset-sm for a small portrait. */
+  /** frame-offset, or frame-offset-responsive (a smaller offset on phones). */
   frameClassName?: string;
 }) {
   return (

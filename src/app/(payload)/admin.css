@@ -232,7 +232,7 @@ button, input, select, textarea {
   display: block;
   width: 26px;
   height: 26px;
-  background: url("/brand/iphotographz-logo.png") 0 50% / auto 25px no-repeat;
+  background: url("/brand/iphotographz-ir-mark.png") center / contain no-repeat;
 }
 
 .step-nav {

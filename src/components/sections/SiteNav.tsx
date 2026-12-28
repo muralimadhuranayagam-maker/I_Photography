@@ -198,20 +198,32 @@ export function SiteNav({
       className="nav-veil sticky top-0 z-50 w-full"
     >
       <div className="container-apple flex h-[52px] items-center justify-between gap-3">
-        {/* Left: IR IPHOTOGRAPHZ logo (Ordinary Staysout) */}
+        {/* Left: IPHOTOGRAPHZ logo (Ordinary Staysout) */}
         <Link
           href="/"
           aria-label="IPHOTOGRAPHZ — home"
           className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] rounded-sm"
         >
-          <Image
-            src="/brand/iphotographz-logo.png"
-            alt="IPHOTOGRAPHZ — Ordinary Staysout"
-            width={447}
-            height={81}
-            priority
-            className="nav-tone-logo h-[34px] w-auto sm:h-[42px]"
-          />
+          {/* Two layers, so the letters in the box can step aside while the About opening's
+              big "I" flies in (AboutCinema) */}
+          <span data-nav-logo className="nav-tone-logo relative block">
+            <Image
+              src="/brand/iphotographz-ir-frame.png"
+              alt="IPHOTOGRAPHZ — Ordinary Staysout"
+              width={1058}
+              height={167}
+              priority
+              className="h-[30px] w-auto max-w-none sm:h-[37px]"
+            />
+            <Image
+              src="/brand/iphotographz-ir-letters.png"
+              alt=""
+              width={1058}
+              height={167}
+              priority
+              className="nav-logo-letters absolute inset-0 h-full w-full"
+            />
+          </span>
         </Link>
 
         {/* Center: Desktop nav links */}
@@ -343,6 +355,13 @@ export function SiteNav({
         </div>
       </div>
 
+      {/* The big "I" of the About opening flies through here, into the logo's box (AboutCinema) */}
+      <div
+        id="nav-logo-flight"
+        aria-hidden="true"
+        className="pointer-events-none absolute left-0 top-0 -z-[1] h-0 w-full"
+      />
+
       {/* Portfolio panel: editorial serif index + live photo preview, on glass */}
       <AnimatePresence>
         {megaOpen && (
@@ -457,9 +476,13 @@ export function SiteNav({
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="font-wordmark text-2xl font-semibold text-[var(--ink)]">
-                IRAI <span className="font-sans text-sm font-medium text-[var(--muted)]">Photographz</span>
-              </span>
+              <Image
+                src="/brand/iphotographz-ir.png"
+                alt="IPHOTOGRAPHZ — Ordinary Staysout"
+                width={1058}
+                height={167}
+                className="h-[30px] w-auto max-w-none sm:h-[37px]"
+              />
               <GlassIconButton
                 variant="glass-dark"
                 size="md"

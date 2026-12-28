@@ -131,10 +131,10 @@ export function Footer({ settings }: { settings: SiteSettingsData }) {
               className="inline-block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               <Image
-                src="/brand/iphotographz-logo.png"
+                src="/brand/iphotographz-ir.png"
                 alt="IPHOTOGRAPHZ, Ordinary Staysout"
-                width={447}
-                height={81}
+                width={1058}
+                height={167}
                 className="h-auto w-[212px] invert"
               />
             </Link>

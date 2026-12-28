@@ -19,6 +19,7 @@ export function ServicesSection({
   onBookExperience,
 }: ServicesSectionProps) {
   const t = useTranslations("services");
+  const perks = t.raw("perks") as Array<{ title: string; titleSoft: string; desc: string }>;
 
   const enquire = (eventTypeKey: string) => {
     onBookExperience(eventTypeKey); // pre-fills the event type in the booking form
@@ -35,6 +36,32 @@ export function ServicesSection({
             title={t("title")}
             titleSoft={t("titleSoft")}
           />
+        </Reveal>
+
+        {/* What every booking includes, whichever service is chosen */}
+        <Reveal>
+          <div className="rounded-[18px] bg-[#0a0a0a] px-7 py-8 text-white sm:px-10 sm:py-11 lg:px-14">
+            <p className="mono-label !text-white/60 before:!bg-white/40">{t("perksLabel")}</p>
+            <dl className="mt-7 grid gap-7 sm:mt-9 sm:grid-cols-2 sm:gap-0">
+              {perks.map((perk, i) => (
+                <div
+                  key={perk.title}
+                  className={
+                    i > 0
+                      ? "border-t border-white/15 pt-7 sm:border-l sm:border-t-0 sm:pl-10 sm:pt-0 lg:pl-14"
+                      : "sm:pr-10 lg:pr-14"
+                  }
+                >
+                  <dt className="break-words font-display text-[30px] font-medium leading-[1.12] tracking-tight sm:text-[26px] md:text-[34px] lg:text-[46px]">
+                    {perk.title} <span className="block font-normal text-white/50">{perk.titleSoft}</span>
+                  </dt>
+                  <dd className="mt-3 max-w-[400px] text-[15px] leading-[1.65] text-white/65 sm:mt-4">
+                    {perk.desc}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </Reveal>
 
         {/* Phones: a sideways swipe row (next card peeks in); 2 and 3 columns from 640px */}

@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 import { MonoHeading } from "@/components/ui/MonoHeading";
 import { Reveal } from "@/components/motion/Reveal";
 import type { ReviewItem } from "@/lib/types";
-import { ReviewPolaroids } from "@/components/sections/ReviewPolaroids";
+import { ReviewBoard } from "@/components/sections/ReviewBoard";
 
 export function ExperienceSection({ reviews }: { reviews: ReviewItem[] }) {
   const t = useTranslations("experience");
   const steps = t.raw("steps") as Array<{ title: string; desc: string }>;
 
   return (
-    <section id="experience" className="bg-white pt-[88px] md:pt-[136px]">
+    <section id="experience" className="bg-white py-[88px] md:py-[136px]">
       <div className="container-apple space-y-14 sm:space-y-20 md:space-y-28">
         <Reveal>
           <MonoHeading
@@ -48,13 +48,7 @@ export function ExperienceSection({ reviews }: { reviews: ReviewItem[] }) {
       </div>
 
       <div className="mt-16 sm:mt-20 md:mt-28">
-        <ReviewPolaroids
-          reviews={reviews}
-          label={t("testimonialsLabel")}
-          prevLabel={t("prev")}
-          nextLabel={t("next")}
-          ratingText={t("ratingText")}
-        />
+        <ReviewBoard reviews={reviews} />
       </div>
     </section>
   );

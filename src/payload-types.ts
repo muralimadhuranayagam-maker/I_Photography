@@ -428,7 +428,7 @@ export interface Review {
   venue: string;
   quote: string;
   /**
-   * Optional. Shown as a polaroid beside the review.
+   * Optional. Shown at the top of the review card.
    */
   avatar?: (number | null) | Media;
   rating: number;

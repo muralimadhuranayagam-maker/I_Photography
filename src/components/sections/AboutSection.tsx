@@ -3,12 +3,10 @@
 import React, { useState } from "react";
 import Lightbox from "yet-another-react-lightbox";
 import "yet-another-react-lightbox/styles.css";
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { BrandMark } from "@/components/ui/BrandMark";
-import { FramedPortrait } from "@/components/ui/FramedPortrait";
 import { MonoHeading } from "@/components/ui/MonoHeading";
+import { PersonCard } from "@/components/ui/PersonCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { AboutBeginnings } from "@/components/sections/AboutBeginnings";
 import { AboutCinema } from "@/components/sections/AboutCinema";
@@ -56,49 +54,8 @@ export function AboutSection({
       />
 
       <div className="mono-section pb-11 md:pb-[68px]">
-      {/* The people who inspired the studio come first, then the owner */}
-      <AboutBeginnings />
-      <div className="container-apple mt-16 grid grid-cols-1 items-center gap-12 md:mt-32 md:gap-16 lg:grid-cols-12 lg:items-start lg:gap-20">
-        {/* Photos: the owner's portrait with an offset outline + the brand card
-            (or a small photo, once one is uploaded in Site settings) */}
-        <Reveal className="relative lg:sticky lg:top-28 lg:col-span-5">
-          <FramedPortrait
-            src={images.aboutPortrait}
-            alt={t("imageAlt")}
-            sizes="(min-width: 1024px) 38vw, 90vw"
-            className="mr-10 mb-[18px] max-sm:w-[78%]"
-            cardClassName="-bottom-8 -right-8 w-[42%] border-[5px] sm:-bottom-10 sm:-right-10 sm:border-[6px]"
-            card={
-              images.aboutDetail ? (
-                <Image
-                  src={images.aboutDetail}
-                  alt={t("detailAlt")}
-                  fill
-                  sizes="240px"
-                  className="object-cover"
-                />
-              ) : (
-                <div
-                  aria-hidden
-                  className="@container flex h-full flex-col items-center justify-center gap-[10%] bg-[#0b0b0b] text-white"
-                >
-                  <BrandMark className="w-[48%]" />
-                  <span className="whitespace-nowrap pl-[0.28em] text-[5cqw] uppercase leading-none tracking-[0.28em] text-white/80">
-                    Ordinary Staysout
-                  </span>
-                </div>
-              )
-            }
-          />
-          {/* Who this is: the owner's name sits right under the portrait */}
-          <div className="mt-12">
-            <p className="person-name">{t("founderName")}</p>
-            <p className="person-role">{t("founderRole")}</p>
-          </div>
-        </Reveal>
-
-        {/* Text */}
-        <div className="lg:col-span-7">
+        {/* Order of people: the owner, the two who inspired the studio, then the team */}
+        <div className="container-apple">
           <Reveal>
             <MonoHeading
               index="02"
@@ -107,45 +64,61 @@ export function AboutSection({
               titleSoft={t("titleSoft")}
             />
           </Reveal>
-
-          <Reveal delay={0.08}>
-            <div className="mt-8 max-w-xl space-y-5 text-[16px] leading-[1.75] text-[#5c5c5c] sm:text-[17px]">
-              <p>{t("body1")}</p>
-              <p>{t("body2")}</p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.14}>
-            <dl className="mt-12 grid grid-cols-3 border-y border-[#e6e6e6]">
-              {stats.map((s, i) => (
-                <div
-                  key={s.label}
-                  className={i > 0 ? "border-l border-[#e6e6e6] py-6 pl-4 sm:pl-6" : "py-6 pr-4"}
-                >
-                  <dt className="sr-only">{s.label}</dt>
-                  <dd className="font-display text-[28px] font-medium leading-none tracking-tight text-[#0a0a0a] sm:text-[40px]">
-                    {s.value}
-                  </dd>
-                  <dd className="mt-2 text-[12px] leading-snug text-[#8a8a8a] sm:text-[13px]">
-                    {s.label}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-
-          <Reveal delay={0.1}>
-            <AboutTeam />
-          </Reveal>
-
-          <Reveal>
-            <a href="#services" className="link-arrow mt-12">
-              {t("cta")}
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </Reveal>
+          <div className="mt-12 grid grid-cols-1 items-center gap-14 md:mt-16 min-[73.75rem]:grid-cols-2 min-[73.75rem]:gap-12">
+            <Reveal>
+              <PersonCard
+                photo={images.aboutPortrait}
+                photoAlt={t("imageAlt")}
+                name={t("founderName")}
+                role={t("founderRole")}
+                logo={images.aboutDetail || undefined}
+                logoAlt={t("detailAlt")}
+              >
+                <p>{t("body1")}</p>
+                <p>{t("body2")}</p>
+              </PersonCard>
+            </Reveal>
+            <Reveal delay={0.08}>
+              <dl className="grid grid-cols-3 border-y border-[#e6e6e6]">
+                {stats.map((s, i) => (
+                  <div
+                    key={s.label}
+                    className={i > 0 ? "border-l border-[#e6e6e6] py-6 pl-4 sm:pl-6" : "py-6 pr-4"}
+                  >
+                    <dt className="sr-only">{s.label}</dt>
+                    <dd className="font-display text-[28px] font-medium leading-none tracking-tight text-[#0a0a0a] sm:text-[40px]">
+                      {s.value}
+                    </dd>
+                    <dd className="mt-2 text-[12px] leading-snug text-[#8a8a8a] sm:text-[13px]">
+                      {s.label}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </Reveal>
+          </div>
         </div>
-      </div>
+
+        <div className="mt-20 md:mt-32">
+          <AboutBeginnings />
+        </div>
+
+        <div className="container-apple mt-20 md:mt-32">
+          <Reveal>
+            <p className="mono-label">{t("team.label")}</p>
+          </Reveal>
+          <div className="mt-10 grid grid-cols-1 gap-12 min-[73.75rem]:grid-cols-2">
+            <Reveal>
+              <AboutTeam />
+            </Reveal>
+            <Reveal className="min-[73.75rem]:self-end">
+              <a href="#services" className="link-arrow">
+                {t("cta")}
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </Reveal>
+          </div>
+        </div>
       </div>
     </section>
   );

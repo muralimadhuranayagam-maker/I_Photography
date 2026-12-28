@@ -70,7 +70,7 @@ export interface ReviewItem {
   venue: string;
   quote: string;
   rating: number;
-  /** Couple photo shown as a polaroid ("" when none uploaded). */
+  /** Client photo at the top of the review card ("" when none uploaded). */
   photo: string;
   initial: string;
   tint: string;
